@@ -18,7 +18,7 @@ export const experiences: Experience[] = [
         "Rolled out RenovateBot across ~800 repositories to keep internal dependencies up to date.",
         "Refactored infrastructure pipeline templating so every environment is generated from a single repository.",
         "Led infrastructure and CI/CD failure scenarios in company-wide GameDays to test incident response and expose weaknesses.",
-        "Contributed upstream to GitLab (Cloud Storage encryption fix for self-managed installations) and RenovateBot (global Maven dependency support).",
+        "Contributed upstream to GitLab (Cloud Storage encryption fix for self-managed installations) and RenovateBot (global Maven/Gradle dependency support).",
       ],
       "zh-CN": [
         "自动化银行自托管 GitLab 的升级和稳定性认证，消除升级周期中的停机时间。",
@@ -26,7 +26,7 @@ export const experiences: Experience[] = [
         "在约 800 个代码仓库中推广 RenovateBot，保持内部依赖项的持续更新。",
         "重构基础设施流水线模板，使每个环境都从单一代码仓库生成。",
         "在全公司 GameDay 演练中主导基础设施和 CI/CD 故障场景，测试事故响应并发现薄弱环节。",
-        "向上游的 GitLab（修复自托管实例的 Cloud Storage 加密问题）和 RenovateBot（全局 Maven 依赖支持）贡献代码。",
+        "向上游的 GitLab（修复自托管实例的 Cloud Storage 加密问题）和 RenovateBot（全局 Maven/Gradle 依赖支持）贡献代码。",
       ],
     },
     tags: ["Google Cloud", "Kubernetes", "Gitlab CI/CD", "FluxCD", "Google Config Conncetor", "Crossplane", "Terraform", "Go", "Bash"],

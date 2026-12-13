@@ -149,7 +149,7 @@ export const contributedProjects: ContributedProject[] = [
     name: "RenovateBot",
     description: {
       en: "Proposed changes to support global user level .m2 folder settings.xml for Maven/Gradle dependency support. ",
-      "zh-CN": "提出改动方案，以支持全局用户级别的 .m2 文件夹 settings.xml，用于 Maven/Gradle 依赖支持。",
+      "zh-CN": "提交改动，支持全局用户级别 .m2 目录下的 settings.xml，以便处理 Maven/Gradle 依赖。",
     },
     tags: ["Typescript", "Java"],
     source: "https://github.com/renovatebot/renovate",
