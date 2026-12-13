@@ -24,7 +24,7 @@ const norm = (p: string) => p.replace(/\/$/, "");
 
 <header class="site-header">
   <div class="container">
-    <nav class="nav" aria-label="Main navigation">
+    <nav class="nav" aria-label={t("a11y.mainNav")}>
       <a href={getRelativeLocaleUrl(lang, "", { normalizeLocale: false })} class="nav-logo">arldka</a>
 
       <ul class="nav-links" role="list">
@@ -49,7 +49,7 @@ const norm = (p: string) => p.replace(/\/$/, "");
       </ul>
 
       <div class="nav-actions">
-        <a href={switchHref} class="lang-switch" title="Switch language" hreflang={lang === "en" ? "zh-CN" : "en"}>
+        <a href={switchHref} class="lang-switch" title={t("a11y.switchLang")} hreflang={lang === "en" ? "zh-CN" : "en"}>
           {t("nav.switchLang")}
         </a>
         <ThemeToggle />

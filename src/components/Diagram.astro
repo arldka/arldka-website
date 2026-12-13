@@ -1,4 +1,6 @@
 ---
+import { useTranslations, type Lang } from "@/i18n/ui";
+
 interface Props {
   /** Accessible name of the diagram. */
   title: string;
@@ -6,21 +8,22 @@ interface Props {
 }
 
 const { title, caption } = Astro.props;
+const t = useTranslations((Astro.currentLocale ?? "en") as Lang);
 ---
 
 <figure class="diagram">
   <diagram-viewer>
-    <button type="button" class="frame" data-open aria-label={`Expand: ${title}`}>
+    <button type="button" class="frame" data-open aria-label={`${t("diagram.expand")}: ${title}`}>
       <slot />
-      <span class="hint" aria-hidden="true">⤢ Expand</span>
+      <span class="hint" aria-hidden="true">⤢ {t("diagram.expand")}</span>
     </button>
 
     <dialog class="viewer" aria-label={title}>
       <div class="toolbar">
-        <button type="button" data-zoom-out aria-label="Zoom out">−</button>
-        <button type="button" class="zoom-label" data-zoom-reset aria-label="Reset zoom" data-zoom-label>100%</button>
-        <button type="button" data-zoom-in aria-label="Zoom in">+</button>
-        <button type="button" data-close aria-label="Close">✕</button>
+        <button type="button" data-zoom-out aria-label={t("diagram.zoomOut")}>−</button>
+        <button type="button" class="zoom-label" data-zoom-reset aria-label={t("diagram.zoomReset")} data-zoom-label>100%</button>
+        <button type="button" data-zoom-in aria-label={t("diagram.zoomIn")}>+</button>
+        <button type="button" data-close aria-label={t("diagram.close")}>✕</button>
       </div>
       <div class="stage" data-stage tabindex="0"></div>
     </dialog>

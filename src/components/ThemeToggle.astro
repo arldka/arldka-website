@@ -1,7 +1,10 @@
 ---
+import { useTranslations, type Lang } from "@/i18n/ui";
+
+const t = useTranslations((Astro.currentLocale ?? "en") as Lang);
 ---
 
-<button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme" title="Toggle theme">
+<button class="theme-toggle" id="theme-toggle" aria-label={t("a11y.toggleTheme")} title={t("a11y.toggleTheme")}>
   <span class="icon-light">☀</span>
   <span class="icon-dark">☽</span>
 </button>
