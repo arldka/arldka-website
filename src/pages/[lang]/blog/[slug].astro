@@ -29,6 +29,10 @@ const { Content, headings } = await render(post);
 const toc = headings.filter((h) => h.depth === 2);
 const t = useTranslations(lang);
 const { pubDate, updatedDate } = post.data;
+const englishHref =
+  lang !== "en" && translations.includes("en")
+    ? getRelativeLocaleUrl("en", `blog/${splitId(post.id).slug}`, { normalizeLocale: false })
+    : undefined;
 ---
 
 <Layout
@@ -66,6 +70,13 @@ const { pubDate, updatedDate } = post.data;
           </ul>
         </div>
       </header>
+
+      {post.data.aiTranslated && (
+        <aside class="ai-notice" role="note">
+          <p>{t("blog.aiNotice")}</p>
+          {englishHref && <a href={englishHref} hreflang="en">{t("blog.aiNoticeLink")}</a>}
+        </aside>
+      )}
 
       <div class="post-content" data-copy={t("blog.copy")} data-copied={t("blog.copied")}>
         <Content />
@@ -155,6 +166,26 @@ const { pubDate, updatedDate } = post.data;
     font-size: 1rem;
     line-height: 1.6;
     color: var(--color-text-muted);
+  }
+
+  .ai-notice {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    margin-bottom: var(--space-8);
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--color-border);
+    border-left: 3px solid var(--color-accent);
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    background: var(--color-accent-bg);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+
+  .ai-notice a {
+    align-self: flex-start;
+    color: var(--color-link);
+    font-weight: 600;
   }
 
   .post-meta {
