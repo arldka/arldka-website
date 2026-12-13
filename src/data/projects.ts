@@ -55,7 +55,7 @@ export const projects: Project[] = [
     name: "kubernetes-homelab",
     description: {
       en: "Infrastructure-as-code for my Talos homelab Kubernetes cluster. Flux, Cilium, POCs and associated automation.",
-      "zh-CN": "我的家庭实验室在Talos Linux上运行 Kubernetes 集群的基础设施即代码，涵盖 Flux、Cilium、POC 及相关自动化。",
+      "zh-CN": "我的家庭实验室中基于 Talos Linux 的 Kubernetes 集群的基础设施即代码，涵盖 Flux、Cilium、POC 及相关自动化。",
     },
     tags: ["Kubernetes", "FluxCD", "Cilium", "Talos"],
     status: "active",
@@ -67,7 +67,7 @@ export const projects: Project[] = [
     name: "kubenoir",
     description: {
       en: "A browser-based, open-source detective game where you play a 1940s-style noir investigator and debug simulated Kubernetes incidents from a web terminal, using a Rust/WASM engine that runs a simulated cluster in your browser.",
-      "zh-CN": "一款基于浏览器的开源侦探游戏，你扮演一位1940年代黑色电影风格的侦探调查员，通过网页终端调试模拟的Kubernetes事件，使用Rust/WASM引擎在浏览器中运行模拟集群。"
+      "zh-CN": "一款基于浏览器的开源侦探游戏，你扮演一位 1940 年代黑色电影风格的侦探，通过网页终端调试模拟的 Kubernetes 故障。游戏使用 Rust/WASM 引擎，在浏览器中运行模拟集群。"
     },
     tags: ["Rust", "WASM" ,"SvelteKit", "Tailwind CSS"],
     status: "active",
@@ -102,7 +102,7 @@ export const projects: Project[] = [
   {
     name: "flammkuchen",
     description: {
-      en: "Flammkuchen is an open source FluxCD UI that aims to replace the main use-cases that were previously covered Flamingo which is now inactive / no longer maintained. The project aims to be simple enough with a limited set of core-features as to be easily maintainable / reusable for other usecases.",
+      en: "Flammkuchen is an open source FluxCD UI that aims to replace the main use-cases that were previously covered by Flamingo which is now inactive / no longer maintained. The project aims to be simple enough with a limited set of core-features as to be easily maintainable / reusable for other use cases.",
       "zh-CN": "Flammkuchen 是一个开源的 FluxCD UI，旨在替代 Flamingo 此前覆盖的主要使用场景——Flamingo 现已停止维护。该项目刻意保持简洁，仅提供有限的核心功能，以便于维护并复用于其他场景。"
     },
     tags: ["Go", "fluxcd", "Kubernetes", "GitOps"],

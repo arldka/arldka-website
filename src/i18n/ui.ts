@@ -74,7 +74,7 @@ export const ui = {
     "home.tagline": "DevOps / 平台工程师",
     "home.certBadges": "GCP · Kubernetes · AWS 认证",
     "home.nowHeading": "近期在做",
-    "home.now": "在 Kubernetes 上扩展平台基础设施，构建家庭实验室自动化流水线，以及探索可观测性工具。",
+    "home.now": "在 Kubernetes 上扩展平台基础设施，搭建家庭实验室（homelab）自动化流水线，并探索可观测性工具。",
     "home.featuredProjectsHeading": "精选项目",
     "home.featuredPostsHeading": "最新文章",
     "home.viewAll": "查看全部 →",
@@ -82,7 +82,7 @@ export const ui = {
     "about.heading": "关于",
     "about.experienceHeading": "工作经历",
     "about.certsHeading": "认证",
-    "about.bio": "我是 Arthur Laurent，一名驻法国的 DevOps 和平台工程师。我使用 Kubernetes、GCP 和 AWS 构建可靠、可扩展的基础设施。热衷于自动化、开源工具，以及在将事物投入生产之前先在家庭实验室中进行测试。",
+    "about.bio": "我是 Arthur Laurent，一名常驻法国的 DevOps 和平台工程师。我使用 Kubernetes、GCP 和 AWS 构建可靠、可扩展的基础设施。我热衷于自动化和开源工具，也习惯先在家里的实验室跑通，再上生产环境。",
 
     "projects.heading": "项目",
     "projects.contributedHeading": "贡献项目",
@@ -106,7 +106,7 @@ export const ui = {
     "blog.updated": "更新于",
     "blog.readingTime": "{n} 分钟阅读",
     "blog.copy": "复制",
-    "blog.copied": "已复制",
+    "blog.copied": "已复制！",
     "blog.toc": "本页目录",
     "blog.comments": "评论",
 
