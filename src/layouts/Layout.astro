@@ -2,7 +2,7 @@
 import Nav from "@/components/Nav.astro";
 import Footer from "@/components/Footer.astro";
 import { Font } from "astro:assets";
-import { getAlternateLang, languages, stripLocale, type Lang } from "@/i18n/ui";
+import { getAlternateLang, languages, stripLocale, useTranslations, type Lang } from "@/i18n/ui";
 import { getAbsoluteLocaleUrl, getRelativeLocaleUrl } from "astro:i18n";
 import "@/styles/global.css";
 
@@ -23,7 +23,7 @@ interface Props {
 
 const {
   title,
-  description = "Arthur Laurent — DevOps / Platform Engineer",
+  description: descriptionProp,
   translations = Object.keys(languages) as Lang[],
   switchFallback = "",
   noindex = false,
@@ -34,6 +34,7 @@ const {
 } = Astro.props;
 const lang = (Astro.currentLocale ?? "en") as Lang;
 const altLang = getAlternateLang(lang);
+const description = descriptionProp ?? useTranslations(lang)("site.description");
 const path = stripLocale(Astro.url.pathname, lang);
 const fullTitle = `${title} — arldka`;
 const ogImage = new URL(image, Astro.site).href;

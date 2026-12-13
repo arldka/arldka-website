@@ -45,7 +45,7 @@ const t = useTranslations(lang);
         {certifications.map((cert) => (
           <li>
             <span class:list={["tag", { "cert-inactive": !cert.active }]}>
-              {cert.name[lang]}{!cert.active ? ` (${lang === "en" ? "Inactive" : "已过期"})` : ""}
+              {cert.name[lang]}{!cert.active ? ` (${lang === "en" ? "Inactive" : "已失效"})` : ""}
             </span>
           </li>
         ))}

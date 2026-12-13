@@ -1,0 +1,390 @@
+---
+title: "不碰硬件，从 k3s 迁移到 Talos"
+description: "我如何在没有任何物理接触的情况下，身处地球另一端、网络受到严格限制，把法国一个双节点家庭实验室里的 Debian 和 k3s 替换成了 Talos Linux。"
+pubDate: 2026-11-17
+tags: ["kubernetes", "talos", "homelab", "k3s", "tailscale"]
+draft: false
+aiTranslated: true
+---
+
+import Diagram from "../../../components/Diagram.astro";
+import Stages from "../../../assets/diagrams/en/k3s-to-talos-remote-migration/migration-stages.svg";
+import Storage from "../../../assets/diagrams/en/k3s-to-talos-remote-migration/storage-layout.svg";
+import Kexec from "../../../assets/diagrams/en/k3s-to-talos-remote-migration/kexec-sequence.svg";
+import Architecture from "../../../assets/diagrams/en/k3s-to-talos-remote-migration/homelab-architecture.svg";
+
+我的家庭实验室（homelab）由两台位于法国的小机器组成。而我当时不在那里：我在地球的另一端，身处一个受到严格限制的网络环境。唯一的入口是通过 Tailscale 走 SSH，但在那边 Tailscale 单独用并不好使，所以我不得不在上面再套一层 v2ray 的折腾，只为连上我自己的机器。而我偏偏想在一个正在运行的 Kubernetes 集群之下替换操作系统。
+
+下面就是整个过程，以及我当初为什么想这么做。
+
+## 起点
+
+集群是跑在 Debian 13 上的 k3s，两个节点：一个控制平面，一个工作节点。Flux 从 Git 同步一切，存储是 `local-path` 和指向我 NAS 的 NFS CSI 驱动的混合，应用和 kube-apiserver 都通过 Tailscale operator 暴露。
+
+它能用。但我对日常维护不满意：
+
+- **升级。** 我用 Rancher 的 system-upgrade-controller 自动升级 k3s。这又是一个需要保持存活的控制器，有自己的 plan 和自己的故障模式，而它下面的操作系统（Debian）仍然需要单独照看。
+- **存储供应器。** `local-path` 用起来没问题，直到你想起一个卷其实就是某个特定节点上的一个目录。我有两个 PVC 仍在用它。其余所有 PVC（包括 RWO 工作负载）用的都是 NFS CSI，结果是 NAS 上的机械硬盘一直在读写，放服务器的地方噪音很烦人。更何况，这意味着我硬件上的高速存储基本都闲置着。
+- **配置。** k3s 的配置散落在各种参数、`/etc/rancher` 文件和主机上的各种东西里。这台机器的状态，我没法在一个仓库里读到。
+
+当初让我选择 k3s 的主要原因其实只有一个：单控制平面下可以用 **kine + SQLite** 代替 etcd，据说开销更低。
+
+## 对 etcd 的担忧，它真有那么吃资源吗？
+
+Talos 运行的是标准的 etcd。所以在迁移之前，我想弄清楚自己要放弃什么。
+
+k3s 团队专门为这种对比发布了[资源占用分析](https://docs.k3s.io/reference/resource-profiling)。对于运行简单工作负载的单节点 server，他们在 Intel 机器上测得的最小内存占用大约是：SQLite 1596 MB，内嵌 etcd 1606 MB，仅相差 10 MB。在 Pi 4 上再挂一个 agent 时，差距会扩大到大约 200 MB。
+
+在高负载下，结果甚至可能反过来。kine 会把 etcd API 调用转换成 SQL，一项[第三方 vCluster 基准测试](https://vcluster.com/pro/docs/load-testing/results)发现，在大量 API 请求下，使用 SQLite 的 k3s 比基于 etcd 的发行版占用更多 CPU，还可能出现超时或被限流。
+
+etcd 真正依赖的是磁盘性能和延迟。它会把每次写入都 fsync 到日志，并且希望 p99 fsync 延迟低于约 10 ms（[Red Hat 的 etcd 指南](https://docs.redhat.com/en/documentation/openshift_container_platform/4.19/html/etcd/etcd-practices)也是这么说的）。这正是 SD 卡和廉价 SSD 扛不住的地方。我的控制平面跑在 NVMe 硬盘上。
+
+而且单控制平面本来就没有 quorum 可言，所以无论如何都得做备份。
+
+下面是它在我的集群上的实际开销：
+
+talos-1 上的 etcd 占用 **1334 MB** 内存，p99 WAL fsync 为 **1.82 ms**，远低于 10 ms 的预算。
+
+就我的使用场景而言，似乎没有什么理由偏向 kine/SQLite 或 etcd 的任何一方。
+
+## 硬件
+
+<Diagram
+  title="网络架构"
+  caption="我如何访问家庭实验室：Tailscale，经由 v2ray 中继隧道传输。"
+>
+  <Architecture
+    role="img"
+    aria-label="架构图：中国大陆的一台笔记本通过 v2ray 客户端运行 Tailscale，v2ray 客户端经 Shadowsocks 连接到靠近中国大陆的 VPS 上的 v2ray 服务端。流量随后经互联网到达法国家中的路由器，路由器后面的 talos-1、talos-2 和 NAS 处于同一个局域网。"
+  />
+</Diagram>
+
+<table>
+  <colgroup>
+    <col style={{ width: "7rem" }} />
+    <col />
+    <col />
+  </colgroup>
+  <thead>
+    <tr><th>节点</th><th>硬件</th><th>角色</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><code>talos-1</code></td><td>旧 ThinkPad，8 核 CPU / 40GB / 2x256GB NVMe</td><td>控制平面（可调度）</td></tr>
+    <tr><td><code>talos-2</code></td><td>Intel N100 NUC，4 核 CPU / 16GB / 500GB SATA + 1TB NVMe</td><td>工作节点</td></tr>
+    <tr><td><code>nas</code></td><td>UGREEN DXP4800 N100，4 核 CPU / 8GB / 3x18TB Seagate 官翻盘</td><td>NAS</td></tr>
+  </tbody>
+</table>
+
+你可能已经注意到，我的机器角色对调了。在 k3s 集群里，NUC 是控制平面，ThinkPad 是工作节点；在新集群里，ThinkPad 成了控制平面。这个调换带来了一个非常有用的副作用，后文会解释。
+
+## 计划：蓝绿切换，一次一台机器
+
+我不能把整个集群停掉，因为集群一旦挂了，我唯一的入口也会一起消失。所以我在旧集群旁边搭了一个新集群：
+
+1. **合并。** 把所有工作负载迁到原来的 k3s 控制平面（NUC）上，并排空（drain）k3s 的工作节点（ThinkPad）。
+2. **替换工作节点。** 把腾出来的 ThinkPad 变成新的 Talos 控制平面，也就是一个全新的单节点集群。
+3. **重新部署工作负载。** 让 Flux 指向新集群，由它把一切恢复起来。我大部分有状态数据本来就放在 NAS 上、通过 NFS CSI 驱动挂载，所以新集群只需挂载同样的数据，这些卷不需要从备份恢复。
+4. **退役 k3s。** 排空并停止 NUC 上的 k3s，把它转换成 Talos，并作为工作节点加入新集群。
+
+每一步都有一台机器仍在运行，并且可以通过 Tailscale 访问。最危险的时刻是转换本身：一台机器从“我能 SSH 进去的 Debian”变成“完全没有 SSH 的 Talos”。
+
+借助 ThinkPad 保持在 50% 电量的电池，我手上有一台可以发送 Wake-on-LAN 魔术包、唤醒其余基础设施的机器，因为我目前没有 UPS。
+
+<Diagram
+  title="迁移前、迁移中、迁移后"
+  caption="迁移各阶段两台机器的状态。"
+>
+  <Stages
+    role="img"
+    aria-label="三个阶段。迁移前：NUC 是 k3s 控制平面，ThinkPad 是 k3s 工作节点。迁移中：NUC 仍是 k3s 控制平面并承载所有应用，ThinkPad 则成为新的 Talos 控制平面。迁移后：ThinkPad 是 Talos 控制平面，NUC 是 Talos 工作节点。"
+  />
+</Diagram>
+
+## 为“无法物理接触”而设计
+
+Talos 节点没有 SSH，也没有 shell。如果它启动后没有网络，我在远处根本没法修。所以所有关键的事情，都必须在机器重启之前决定好。
+
+### 从第一次启动就有 Tailscale
+
+我通过 [Image Factory](https://factory.talos.dev) 的 schematic 把 Tailscale 扩展直接打进镜像，这样节点一启动就会加入我的 tailnet。Longhorn 和 NFS 所需的支持则来自其他扩展：
+
+```yaml
+customization:
+  systemExtensions:
+    officialExtensions:
+      - siderolabs/iscsi-tools
+      - siderolabs/util-linux-tools
+      - siderolabs/nfs-utils
+      - siderolabs/tailscale
+      - siderolabs/realtek-firmware
+      - siderolabs/amd-ucode      # NUC 上用 intel-ucode
+```
+
+Tailscale 的 auth key 以环境变量的形式传给扩展服务：
+
+```yaml
+apiVersion: v1alpha1
+kind: ExtensionServiceConfig
+name: tailscale
+environment:
+  - TS_AUTHKEY={{ .Node.Data.tsKey }}
+```
+
+### 静态地址和明确的局域网子网
+
+我不希望 Talos 选错网卡，或者把 Tailscale 地址当成节点 IP。静态地址加固定子网，就把这个选择权拿掉了：
+
+```yaml
+machine:
+  certSANs:
+    - talos-1.<tailnet>
+  network:
+    interfaces:
+      - deviceSelector:
+          hardwareAddr: "<mac-address>"
+        dhcp: false
+        addresses:
+          - 192.168.1.52/24
+        routes:
+          - network: 0.0.0.0/0
+            gateway: 192.168.1.254
+---
+apiVersion: v1alpha1
+kind: KubeNodeConfig
+nodeIP:
+  validSubnets:
+    - 192.168.1.0/24
+```
+
+MagicDNS 名称也写进了 API server 证书，这样通过 tailnet 使用 `kubectl` 时证书能通过校验：
+
+```yaml
+apiVersion: v1alpha1
+kind: KubeAPIServerConfig
+certExtraSANs:
+  - 192.168.1.52
+  - talos-1.<tailnet>
+```
+
+### 安全地选择安装磁盘
+
+ThinkPad 有不止一块磁盘，而且容量相同。装错盘可能会毁掉一切，所以我用序列号而不是可能变化的设备名来选择磁盘：
+
+```yaml
+apiVersion: v1alpha1
+kind: UnattendedInstallConfig
+provisioning:
+  diskSelector:
+    match: disk.serial == "<disk-serial>"
+  wipe: true
+```
+
+新方案还会用到第二块磁盘。一个 user volume 会把任何 100 GB 及以上的非系统盘划给 Longhorn：
+
+```yaml
+apiVersion: v1alpha1
+kind: UserVolumeConfig
+name: longhorn
+provisioning:
+  diskSelector: { match: "!system_disk" }
+  minSize: 100GB
+filesystem: { type: xfs }
+```
+
+<Diagram
+  title="磁盘布局：迁移前与迁移后"
+  caption="Talos 装在了原来闲置的那块盘上。等 Talos 稳定且可访问之后，才擦除 Debian 所在的磁盘，再交给 Longhorn。"
+>
+  <Storage
+    role="img"
+    aria-label="迁移前后的磁盘布局。talos-1：迁移前，nvme1 存放 Debian，nvme2 闲置；迁移后，nvme1 用于 Longhorn，nvme2 用于 Talos。talos-2：迁移前，1 TB 的 nvme 存放 Debian，500 GB 的 sata 闲置；迁移后，nvme 用于 Longhorn，sata 用于 Talos。"
+  />
+</Diagram>
+
+## 用 kexec 在 Debian 旁边安装 Talos
+
+用 kexec 会简单很多：在正在运行的 Debian 系统里加载 Talos 的内核和 initramfs，然后不经过固件，直接跳进去。如果机器没能起来，断电重启就能回到旧系统，因为磁盘上还什么都没写。只有当节点进入 Talos 的维护模式、并且能通过局域网访问之后，我才应用机器配置，让 Talos 自己安装到我选定的磁盘上。
+
+我分两步走：先把 Talos 装到闲置磁盘上并证明它可用，同时 Debian 仍然可以启动；然后把 Talos 设为默认启动项，最后才擦除 Debian。
+
+<Diagram
+  title="安装流程"
+  caption="在一个节点上，从第一次下载到 Talos 成为默认启动项的每一步。"
+>
+  <Kexec
+    role="img"
+    aria-label="单个节点上的安装时序图。talosctl 命令从 NAS 上的调试容器中在局域网内运行；Debian 一侧的命令则在节点本机上运行。步骤依次为：从 Image Factory 下载内核和 initramfs，从 Debian 用 kexec 进入 Talos 维护模式，查看磁盘和网卡，生成、校验并应用配置使 Talos 安装到闲置磁盘，bootstrap，断电重启回到 Debian，用 BootNext 启动一次 Talos，再断电重启回到 Debian，最后把 Talos 设为默认 UEFI 启动项，然后才擦除 Debian。"
+  />
+</Diagram>
+
+### 为每个节点选对镜像
+
+每个节点都有自己的 Image Factory schematic，因为两台机器需要不同的扩展。ThinkPad 是 AMD，需要 `amd-ucode`；NUC 是 Intel，需要 `intel-ucode`。千万别搞混：在 AMD 机器上加载 Intel 微码可能让节点彻底死机，而在我的处境下，死机的节点是无法恢复的。
+
+在 Debian 机器上，下载该节点对应 schematic 的内核和 initramfs：
+
+```bash
+mkdir -p /boot/talos
+cd /boot/talos
+curl -LO https://factory.talos.dev/image/<SCHEMATIC_ID>/<TALOS_VERSION>/kernel-amd64
+curl -LO https://factory.talos.dev/image/<SCHEMATIC_ID>/<TALOS_VERSION>/initramfs-amd64.xz
+```
+
+### 跳进 Talos
+
+用 kexec 加载它们，把磁盘缓冲刷到盘上，然后执行：
+
+```bash
+kexec -l kernel-amd64 --initrd=initramfs-amd64.xz \
+  --command-line="talos.platform=metal console=tty0 init_on_alloc=1 slab_nomerge pti=on ip=<IP>::<GW>:<NETMASK>:talos-1:<IFACE>:off"
+sync
+kexec -e
+```
+
+`ip=` 参数会在维护模式下给节点一个静态地址，格式为 `client::gateway:netmask:hostname:interface:autoconf`。没有机器配置时 Tailscale 扩展还没有运行，所以此时节点只能通过局域网访问。
+
+### 配置之前先看一看
+
+在能访问节点局域网地址的终端上，问问 Talos 它看到了什么：
+
+```bash
+talosctl -n <IP> get disks --insecure
+talosctl -n <IP> get links --insecure
+```
+
+把配置补丁和这些命令的返回结果对照检查：磁盘序列号、网卡名称、MAC 地址。
+
+有一件事我是故意没写的：Longhorn 的 claim。当时 Debian 还在另一块盘上运行，而一个“任何非系统盘”的 claim 会把它抢走。只有等 Talos 完全配置好之后，才能加上这个 claim。
+
+### 生成、校验、应用
+
+创建集群密钥和机器配置。请把 `secrets.yaml` 备份到安全的地方，因为没有它就无法重建集群身份：
+
+```bash
+talosctl gen secrets -o secrets.yaml
+talosctl gen config homelab https://<LAN_IP>:6443 \
+  --with-secrets secrets.yaml --config-patch @patch.yaml -o _out
+```
+
+在配置碰到节点之前，先校验一遍：
+
+```bash
+talosctl validate --config _out/controlplane.yaml --mode metal
+```
+
+如果校验没问题，就应用它。这就是 Talos 自行安装的时刻，装到按序列号选定的磁盘上：
+
+```bash
+talosctl apply-config --insecure -n <IP> -f _out/controlplane.yaml
+```
+
+### Bootstrap
+
+让 `talosctl` 指向新节点，并把集群拉起来：
+
+```bash
+export TALOSCONFIG=$PWD/_out/talosconfig
+talosctl config endpoint <IP>; talosctl config node <IP>
+talosctl bootstrap
+talosctl kubeconfig
+```
+
+### 有意回到 Debian
+
+在测试和验证阶段，我希望能在 Debian 和 Talos 之间来回启动：既用来验证安装，也留一条可以推倒重来的退路。
+
+```bash
+talosctl reboot --mode powercycle
+```
+
+`powercycle` 模式会跳过 kexec，直接经过固件。启动顺序没有改动，所以机器重新起来的是 Debian。Talos 装在原来闲置的磁盘上，Debian 一点都没动。
+
+### 让 Talos 自己启动
+
+接下来的步骤说明如何启动进入 Talos、验证配置，然后把它设为默认。这两步都使用普通的 UEFI 启动项，在 Debian 里用 `efibootmgr` 管理。
+
+Talos 安装到备用磁盘时，也在固件里注册了自己的启动项。列出所有启动项并找到它：
+
+```bash
+efibootmgr -v
+```
+
+然后启动进入它，只启动这一次：
+
+```bash
+efibootmgr --bootnext <entry number>
+systemctl reboot
+```
+
+`BootNext` 是一次性的。如果 Talos 没起来，下一次启动会自动回到 Debian。结果它起来了，我从外部检查了一遍，再次断电重启，由于 `BootNext` 已经用掉，机器又回到了 Debian。
+
+这之后，我才把 Talos 设为默认（仍然是在 Debian 里操作），然后重启：
+
+```bash
+efibootmgr --bootorder <talos entry>,<debian entry>
+systemctl reboot
+```
+
+节点以 Talos 启动，Debian 仍留在它的磁盘上作为后备。直到确认 Talos 稳定且可访问，我才擦除 Debian 所在的磁盘。
+
+#### 为什么不用 GRUB？
+
+从 Debian 链式加载 Talos，最直观的做法是加一个 GRUB 条目。但 GRUB 在 Debian 的磁盘上，而那块盘迟早要被擦掉。一旦擦掉，启动菜单、条目和引导程序会全部消失，机器就没有任何东西可以启动了。
+
+UEFI 启动项就没有这个问题。它存放在固件自己的存储里，指向 Talos 在它自己磁盘上创建的启动分区。擦除 Debian 对这两者都没有影响。
+
+## 用 Cilium 取代 Flannel 和 kube-proxy
+
+我想用 Cilium，所以通过两个很小的配置文档，删掉了 Talos 默认的 Flannel，并关闭了 kube-proxy：
+
+```yaml
+apiVersion: v1alpha1
+kind: KubeFlannelCNIConfig
+$patch: delete
+---
+apiVersion: v1alpha1
+kind: KubeProxyConfig
+enabled: false
+```
+
+Cilium 本身由 Flux 安装。在 Talos 加 Tailscale 的环境里，有两个值很关键：
+
+```yaml
+kubeProxyReplacement: true
+k8sServiceHost: localhost   # Talos 的 KubePrism 端点
+k8sServicePort: 7445
+devices: ["eth+", "en+"]    # 只选物理网卡，让 Cilium 不去碰 tailscale0
+socketLB:
+  hostNamespaceOnly: true   # Tailscale operator 需要
+```
+
+把 `devices` 限定为物理网卡，可以防止 Cilium 去管理 `tailscale0`，而这正是我远程访问所依赖的网卡。
+
+## 让升级变得简单
+
+我离开 k3s 的原因，现在只需改文件里的一行。机器配置存放在仓库中，由 [topf](https://github.com/postfinance/topf) 管理，密钥用 SOPS 和 age 加密。升级 Talos 或 Kubernetes，只要改 `topf.yaml` 里的版本号：
+
+```yaml
+kubernetesVersion: 1.37.1
+talosVersion: 1.14.5
+```
+
+然后运行 `topf upgrade`。其余所有组件（Cilium、Flux、Tailscale operator）由 Renovate 来提 PR。
+
+单控制平面的问题在于：`talos-1` 重启时 API 不可用，而且如果 Tailscale 扩展没能重新起来，我就被锁在外面了。加入更多设备来运行高可用控制平面，将是接下来最重要的事情之一。
+
+## 一路上的错误
+
+- **配置文档的形态变了。** Talos 正从单一的 `v1alpha1` 机器配置转向多个独立文档（`UnattendedInstallConfig`、`KubeNodeConfig`、`HostnameConfig` 等）。我的补丁改了三轮，校验器和节点才终于达成一致。
+- **我忘了磁盘加密。** 我从没给 Talos 节点配置 LUKS。Talos 可以加密系统分区，但这是安装时就要做的决定，而我事后才想到。目前我打算改用 Longhorn 来加密敏感卷。这样能保护那些 PVC 里的数据，但无法取代对节点磁盘本身的加密：机器密钥、etcd 以及系统分区上的其他一切，仍然可以被拿到磁盘的人读取。
+- **我忘了 Secure Boot。** 情况一样，现在还在我的待办清单上。Talos 支持用签名镜像启用它，而且这也是把磁盘加密绑定到 TPM 才有意义的前提。以后再做，意味着要在我碰不到的机器固件里注册密钥，所以需要和当初迁移一样的小心。
+
+## 值得吗？
+
+作为学习机会，值得！那么在我的情况下，这次迁移是否合理、是否必要？不完全是。对我来说，运行 homelab 的主要意义仍然是好玩，而过度设计本身就是足够好的理由。现在整台机器都在 Git 里：操作系统镜像、网络设置、磁盘布局、扩展。迁移完成后，剩下的一切都完全由 GitOps 驱动，行为是确定的。至于 kine/SQLite 的优势，那是基于先入为主的成见，实际上微乎其微。
+
+如果有人想在无法物理接触的情况下做同样的迁移，我的建议是：想好退路（把 Tailscale 放进镜像），必要时按序列号选磁盘，固定网络配置，并且在每一步都确保至少有一台机器还活着、可访问。慢吞吞的重启过程中，我可一点信心都没有！
+
+说实话，这次迁移根本不是出于实际需求。它源于我想对 homelab 做的一些新事情，以及对旧方案里一堆小烦恼的慢慢积累。其中也有一部分是拖延：我没有去做原本打算构建的东西，而是跑去替换了一个正在运行的集群下面的操作系统。
+
+配置是公开的，想了解各部分如何拼在一起，可以直接去看。随着一切演进，它也会不断更新：[arldka/kubernetes-homelab](https://gitlab.com/arldka/kubernetes-homelab)。
