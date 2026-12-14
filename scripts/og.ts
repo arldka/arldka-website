@@ -138,8 +138,8 @@ counts[
   await write(join(OUT_DIR, "default.png"), null, () =>
     card({
       title: "Arthur Laurent",
-      description: "DevOps / Platform Engineer. Kubernetes, homelab and infrastructure notes.",
-      tags: ["kubernetes", "homelab", "devops"],
+      description: "Platform Engineer. Kubernetes, homelab and infrastructure notes.",
+      tags: ["kubernetes", "homelab", "platform-engineering"],
       meta: "arldka.cloud",
     }),
   )

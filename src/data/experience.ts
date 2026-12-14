@@ -1,12 +1,28 @@
 export interface Experience {
   role: { en: string; "zh-CN": string };
-  company: string;
+  company: string | { en: string; "zh-CN": string };
   period: string;
   description: { en: string[]; "zh-CN": string[] };
   tags: string[];
 }
 
 export const experiences: Experience[] = [
+  {
+    role: { en: "Platform Engineer", "zh-CN": "平台工程师" },
+    company: { en: "Tech consultancy, Paris", "zh-CN": "技术咨询公司，巴黎" },
+    period: "Dec 2026 — Present",
+    description: {
+      en: [
+        "Platform engineering consultant building internal developer platforms on Kubernetes and the cloud.",
+        "Bringing agentic workflows into the software development lifecycle (agentic SDLC), from AI-assisted development to automated review and delivery pipelines.",
+      ],
+      "zh-CN": [
+        "平台工程顾问，在 Kubernetes 和云上构建内部开发者平台。",
+        "将智能体（agentic）工作流引入软件开发生命周期（agentic SDLC），涵盖 AI 辅助开发、自动化评审与交付流水线。",
+      ],
+    },
+    tags: ["Kubernetes", "Platform Engineering", "Agentic SDLC", "AI-assisted Development"],
+  },
   {
     role: { en: "Senior DevOps", "zh-CN": "高级 DevOps 工程师" },
     company: "BforBank (Credit Agricole Group)",
@@ -29,7 +45,7 @@ export const experiences: Experience[] = [
         "向上游的 GitLab（修复自托管实例的 Cloud Storage 加密问题）和 RenovateBot（全局 Maven/Gradle 依赖支持）贡献代码。",
       ],
     },
-    tags: ["Google Cloud", "Kubernetes", "Gitlab CI/CD", "FluxCD", "Google Config Conncetor", "Crossplane", "Terraform", "Go", "Bash"],
+    tags: ["Google Cloud", "Kubernetes", "GitLab CI/CD", "FluxCD", "Google Config Connector", "Crossplane", "Terraform", "Go", "Bash"],
   },
   {
     role: { en: "Senior Cloud Engineer", "zh-CN": "高级云工程师" },
