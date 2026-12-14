@@ -52,11 +52,25 @@ const enabled = Boolean(giscus.repoId && giscus.categoryId);
     for (const [k, v] of Object.entries(attrs)) s.setAttribute(k, v);
     container.append(s);
 
-    // Follow the site's theme toggle
-    new MutationObserver(() => {
+    const sendTheme = () => {
       document
         .querySelector<HTMLIFrameElement>("iframe.giscus-frame")
         ?.contentWindow?.postMessage({ giscus: { setConfig: { theme: theme() } } }, "https://giscus.app");
+    };
+
+    // The iframe loads lazily and drops messages sent before it is ready.
+    // Giscus posts to the parent (e.g. resizeHeight) once loaded: sync the theme then.
+    let ready = false;
+    window.addEventListener("message", (event) => {
+      if (ready || event.origin !== "https://giscus.app") return;
+      if (!event.data || typeof event.data !== "object" || !("giscus" in event.data)) return;
+      ready = true;
+      sendTheme();
+    });
+
+    // Follow the site's theme toggle
+    new MutationObserver(() => {
+      if (ready) sendTheme();
     }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   }
 </script>
