@@ -52,26 +52,25 @@ const enabled = Boolean(giscus.repoId && giscus.categoryId);
     for (const [k, v] of Object.entries(attrs)) s.setAttribute(k, v);
     container.append(s);
 
-    const sendTheme = () => {
-      document
-        .querySelector<HTMLIFrameElement>("iframe.giscus-frame")
-        ?.contentWindow?.postMessage({ giscus: { setConfig: { theme: theme() } } }, "https://giscus.app");
-    };
+    const frame = () => document.querySelector<HTMLIFrameElement>("iframe.giscus-frame");
+    // No-ops while the iframe is missing or not loaded yet (the browser drops the message)
+    const sendTheme = () =>
+      frame()?.contentWindow?.postMessage({ giscus: { setConfig: { theme: theme() } } }, "https://giscus.app");
 
-    // The iframe loads lazily and drops messages sent before it is ready.
-    // Giscus posts to the parent (e.g. resizeHeight) once loaded: sync the theme then.
-    let ready = false;
+    // The iframe loads lazily, so a theme change made before it loads would be lost.
+    // Giscus posts to the parent (e.g. resizeHeight) once it is live and whenever it resizes:
+    // re-sync on each message from the giscus iframe. Re-sending the same theme is a no-op for giscus.
     window.addEventListener("message", (event) => {
-      if (ready || event.origin !== "https://giscus.app") return;
+      if (event.origin !== "https://giscus.app" || event.source !== frame()?.contentWindow) return;
       if (!event.data || typeof event.data !== "object" || !("giscus" in event.data)) return;
-      ready = true;
       sendTheme();
     });
 
     // Follow the site's theme toggle
-    new MutationObserver(() => {
-      if (ready) sendTheme();
-    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+    new MutationObserver(sendTheme).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
   }
 </script>
 
