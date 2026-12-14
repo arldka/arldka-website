@@ -18,7 +18,7 @@ export const ui = {
     "footer.rights": "All rights reserved.",
     "footer.builtWith": "Built with Astro",
 
-    "home.tagline": "DevOps / Platform Engineer",
+    "home.tagline": "Platform Engineer",
     "home.certBadges": "GCP · Kubernetes · AWS Certified",
     "home.nowHeading": "What I'm working on",
     "home.now": "Scaling platform infrastructure on Kubernetes, building homelab automation pipelines, and exploring observability tooling.",
@@ -29,7 +29,7 @@ export const ui = {
     "about.heading": "About",
     "about.experienceHeading": "Experience",
     "about.certsHeading": "Certifications",
-    "about.bio": "I'm Arthur Laurent, a DevOps and Platform Engineer based in France. I work with Kubernetes, GCP, and AWS to build reliable, scalable infrastructure. I'm passionate about automation, open-source tooling, and running things at home before running them in production.",
+    "about.bio": "I'm Arthur Laurent, a Platform Engineer based in Paris, France. I work with Kubernetes, GCP, and AWS to build reliable, scalable infrastructure. I'm passionate about automation, open-source tooling, and running things at home before running them in production.",
 
     "projects.heading": "Projects",
     "projects.contributedHeading": "Contributions",
@@ -63,7 +63,7 @@ export const ui = {
     "a11y.switchLang": "Switch language",
     "a11y.toggleTheme": "Toggle theme",
     "footer.email": "Email",
-    "site.description": "Arthur Laurent — DevOps / Platform Engineer",
+    "site.description": "Arthur Laurent — Platform Engineer",
     "diagram.expand": "Expand",
     "diagram.zoomOut": "Zoom out",
     "diagram.zoomReset": "Reset zoom",
@@ -84,7 +84,7 @@ export const ui = {
     "footer.rights": "保留所有权利。",
     "footer.builtWith": "由 Astro 构建",
 
-    "home.tagline": "DevOps / 平台工程师",
+    "home.tagline": "平台工程师",
     "home.certBadges": "GCP · Kubernetes · AWS 认证",
     "home.nowHeading": "近期在做",
     "home.now": "在 Kubernetes 上扩展平台基础设施，搭建家庭实验室（homelab）自动化流水线，并探索可观测性工具。",
@@ -95,7 +95,7 @@ export const ui = {
     "about.heading": "关于",
     "about.experienceHeading": "工作经历",
     "about.certsHeading": "认证",
-    "about.bio": "我是 Arthur Laurent，一名常驻法国的 DevOps 和平台工程师。我使用 Kubernetes、GCP 和 AWS 构建可靠、可扩展的基础设施。我热衷于自动化和开源工具，也习惯先在家里的实验室跑通，再上生产环境。",
+    "about.bio": "我是 Arthur Laurent，一名常驻法国巴黎的平台工程师。我使用 Kubernetes、GCP 和 AWS 构建可靠、可扩展的基础设施。我热衷于自动化和开源工具，也习惯先在家里的实验室跑通，再上生产环境。",
 
     "projects.heading": "项目",
     "projects.contributedHeading": "贡献项目",
@@ -129,7 +129,7 @@ export const ui = {
     "a11y.switchLang": "切换语言",
     "a11y.toggleTheme": "切换主题",
     "footer.email": "邮箱",
-    "site.description": "Arthur Laurent — DevOps / 平台工程师",
+    "site.description": "Arthur Laurent — 平台工程师",
     "diagram.expand": "展开",
     "diagram.zoomOut": "缩小",
     "diagram.zoomReset": "重置缩放",
