@@ -24,7 +24,7 @@ const t = useTranslations(lang);
             <div class="exp-header">
               <div>
                 <span class="exp-role">{exp.role[lang]}</span>
-                <span class="exp-company">@ {exp.company}</span>
+                <span class="exp-company">@ {typeof exp.company === "string" ? exp.company : exp.company[lang]}</span>
               </div>
               <span class="exp-period tag">{exp.period}</span>
             </div>

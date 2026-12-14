@@ -2,7 +2,7 @@ import rss from "@astrojs/rss";
 import type { APIContext, GetStaticPaths } from "astro";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { getPostsByLang, splitId } from "@/lib/blog";
-import { languages, type Lang } from "@/i18n/ui";
+import { languages, useTranslations, type Lang } from "@/i18n/ui";
 
 export const getStaticPaths = (() =>
   (Object.keys(languages) as Lang[]).map((lang) => ({ params: { lang } }))) satisfies GetStaticPaths;
@@ -12,7 +12,7 @@ export async function GET(context: APIContext) {
   const posts = await getPostsByLang(lang);
   return rss({
     title: "arldka",
-    description: "Arthur Laurent — DevOps / Platform Engineer",
+    description: useTranslations(lang)("site.description"),
     site: context.site!,
     items: posts.map((post) => ({
       title: post.data.title,

@@ -1,6 +1,6 @@
 # arldka.cloud
 
-My personal portfolio and blog, live at **[arldka.cloud](https://arldka.cloud)**. I'm a DevOps / Platform Engineer, and this is where I keep my projects, experience, certifications and writing.
+My personal portfolio and blog, live at **[arldka.cloud](https://arldka.cloud)**. I'm a Platform Engineer, and this is where I keep my projects, experience, certifications and writing.
 
 It's a fully static, bilingual (English / 简体中文) site built with Astro and deployed on Cloudflare.
 
