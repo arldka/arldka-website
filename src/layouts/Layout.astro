@@ -79,8 +79,7 @@ const switchHref = getRelativeLocaleUrl(altLang, translations.includes(altLang) 
     <Font cssVariable="--font-jetbrains" />
     <script is:inline>
       try {
-        const t = localStorage.getItem("theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-        if (t === "dark") document.documentElement.dataset.theme = "dark";
+        if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark";
       } catch (_) {}
     </script>
   </head>
