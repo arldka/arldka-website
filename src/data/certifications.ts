@@ -25,7 +25,11 @@ export const certifications: Certification[] = [
     active: false,
   },
   {
-    name: { en: "AWS Solutions Architect — Professional", "zh-CN": "AWS 解决方案架构师 — 专业级" },
+    name: { en: "AWS Solutions Architect - Professional", "zh-CN": "AWS 解决方案架构师 - 专业级" },
+    active: true,
+  },
+  {
+    name: { en: "Claude Certified Developer - Professional", "zh-CN": "Claude 认证开发者 - 专业级" },
     active: true,
   },
 ];
