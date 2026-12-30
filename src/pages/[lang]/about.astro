@@ -1,5 +1,6 @@
 ---
 import Layout from "@/layouts/Layout.astro";
+import StillLandscape from "@/components/landscape/StillLandscape.astro";
 import { useTranslations, localeStaticPaths, getLang, joinList, formatPeriod } from "@/i18n/ui";
 import { experiences } from "@/data/experience";
 import { certifications } from "@/data/certifications";
@@ -49,6 +50,7 @@ const t = useTranslations(lang);
       </ul>
     </section>
   </div>
+  <StillLandscape slot="after" />
 </Layout>
 
 <style>

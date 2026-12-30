@@ -1,5 +1,6 @@
 ---
 import Layout from "@/layouts/Layout.astro";
+import StillLandscape from "@/components/landscape/StillLandscape.astro";
 import { useTranslations, localeStaticPaths, getLang, formatDate, joinList } from "@/i18n/ui";
 import { getPostsByLang, splitId, readingTime } from "@/lib/blog";
 import { getRelativeLocaleUrl } from "astro:i18n";
@@ -39,6 +40,7 @@ const posts = await getPostsByLang(lang);
       </div>
     )}
   </div>
+  <StillLandscape slot="after" />
 </Layout>
 
 <style>

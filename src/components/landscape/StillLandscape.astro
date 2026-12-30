@@ -1,0 +1,51 @@
+---
+// The small, motionless landscape above the footer: sun by day, moon by night.
+import Mountains from "@/components/landscape/Mountains.astro";
+---
+
+<div class="strip" aria-hidden="true">
+  <div class="scaled">
+    <span class="orb"></span>
+    <Mountains />
+  </div>
+</div>
+
+<style>
+  .strip {
+    position: relative;
+    height: 330px;
+    overflow: hidden;
+  }
+
+  .scaled {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 167%;
+    height: 550px;
+    transform: scale(0.6);
+    transform-origin: 0 100%;
+  }
+
+  .orb {
+    position: absolute;
+    left: 61%;
+    bottom: 384px;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    transition: background-color 2.2s;
+  }
+
+  :global([data-theme="dark"]) .orb { background: var(--color-text); }
+
+  @media (max-width: 600px) {
+    .strip { height: 240px; }
+    .scaled { width: 223%; transform: scale(0.45); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .orb { transition: none; }
+  }
+</style>
