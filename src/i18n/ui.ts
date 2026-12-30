@@ -15,7 +15,6 @@ export const ui = {
     "nav.memo": "Memo",
     "nav.switchLang": "中文",
 
-    "footer.rights": "All rights reserved.",
     "footer.builtWith": "Built with Astro",
 
     "home.tagline": "Platform Engineer",
@@ -60,9 +59,9 @@ export const ui = {
     "blog.aiNoticeLink": "Read the English version →",
 
     "a11y.mainNav": "Main navigation",
+    "a11y.links": "Contact and profiles",
     "a11y.switchLang": "Switch language",
     "a11y.toggleTheme": "Toggle theme",
-    "footer.email": "Email",
     "site.description": "Arthur Laurent — Platform Engineer",
     "diagram.expand": "Expand",
     "diagram.zoomOut": "Zoom out",
@@ -81,7 +80,6 @@ export const ui = {
     "nav.memo": "备忘录",
     "nav.switchLang": "EN",
 
-    "footer.rights": "保留所有权利。",
     "footer.builtWith": "由 Astro 构建",
 
     "home.tagline": "平台工程师",
@@ -126,9 +124,9 @@ export const ui = {
     "blog.aiNoticeLink": "阅读英文原文 →",
 
     "a11y.mainNav": "主导航",
+    "a11y.links": "联系方式与个人主页",
     "a11y.switchLang": "切换语言",
     "a11y.toggleTheme": "切换主题",
-    "footer.email": "邮箱",
     "site.description": "Arthur Laurent — 平台工程师",
     "diagram.expand": "展开",
     "diagram.zoomOut": "缩小",
