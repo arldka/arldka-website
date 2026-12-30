@@ -214,3 +214,23 @@ hr {
 }
 
 .muted { color: var(--color-text-muted); }
+
+/* The box holding the header and the landscape scene (homepage and 404) */
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 928px;
+  overflow: hidden;
+}
+
+.hero > header { z-index: 1; }
+
+@media (max-width: 600px) {
+  .hero { height: 888px; }
+}
+
+[data-motion="paused"] .hero *,
+.hero[data-offscreen] * {
+  animation-play-state: paused !important;
+}

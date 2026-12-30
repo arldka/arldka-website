@@ -3,6 +3,9 @@ import Layout from "@/layouts/Layout.astro";
 import { useTranslations, localeStaticPaths, getLang, formatDate } from "@/i18n/ui";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import ProjectEntry from "@/components/ProjectEntry.astro";
+import HeroScene from "@/components/landscape/HeroScene.astro";
+import { inscription, seal } from "@/lib/inscription";
+import { Font } from "astro:assets";
 import { getPostsByLang, splitId } from "@/lib/blog";
 import { projects } from "@/data/projects";
 import type { GetStaticPaths } from "astro";
@@ -21,10 +24,23 @@ const displayPosts = featuredPosts.length > 0 ? featuredPosts.slice(0, 3) : allP
 ---
 
 <Layout title={t("nav.home")}>
-  <div class="container hero">
-    <h1>Arthur Laurent</h1>
-    <p class="muted">{t("home.tagline")}</p>
-  </div>
+  <Font slot="head" cssVariable="--font-noto-serif-sc" />
+
+  <HeroScene slot="hero">
+    <div class="container intro">
+      <div class="who">
+        <h1>Arthur Laurent</h1>
+        <p class="muted">{t("home.tagline")}</p>
+      </div>
+      <div class="inscription" lang="zh-CN">
+        <p>{inscription[0]}</p>
+        <div>
+          <p>{inscription[1]}</p>
+          <span class="seal" aria-hidden="true">{seal}</span>
+        </div>
+      </div>
+    </div>
+  </HeroScene>
 
   <div class="page page-home">
     <section class="now">
@@ -68,7 +84,62 @@ const displayPosts = featuredPosts.length > 0 ? featuredPosts.slice(0, 3) : allP
 </Layout>
 
 <style>
-  .hero { padding-top: clamp(28px, 5vw, 64px); }
+  .intro {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 36px;
+    padding-top: clamp(28px, 5vw, 64px);
+  }
+
+  .who { display: flex; flex-direction: column; gap: 14px; }
+  h1 { line-height: 1.05; }
+  .who p { font-size: 1.375rem; line-height: 1.4; }
+
+  /* Read right to left, top to bottom, with the seal under the last line */
+  .inscription {
+    display: flex;
+    flex-direction: row-reverse;
+    gap: 18px;
+    height: 300px;
+    margin-left: auto;
+    font-family: var(--font-serif);
+    font-size: 1.1875rem;
+  }
+
+  .inscription p {
+    writing-mode: vertical-rl;
+    line-height: 1;
+    letter-spacing: 0.24em;
+    white-space: nowrap;
+  }
+
+  .inscription div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    padding-top: 38px;
+  }
+
+  .seal {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 3px;
+    background: var(--color-accent);
+    color: var(--color-bg);
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1;
+  }
+
+  @media (max-width: 600px) {
+    .inscription { height: 250px; font-size: 1.0625rem; }
+  }
 
   .page-home {
     gap: clamp(88px, 10vw, 136px);

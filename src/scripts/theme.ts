@@ -4,11 +4,9 @@ const root = document.documentElement;
 const isDark = () => root.dataset.theme === "dark";
 
 function sync() {
-  document.querySelectorAll<HTMLButtonElement>("[data-theme-toggle]").forEach((button) => {
-    const { toDark, toLight } = button.dataset;
-    // Either a fixed name with a pressed state, or a label that says what happens next
-    if (toDark && toLight) button.textContent = isDark() ? toLight : toDark;
-    else button.setAttribute("aria-pressed", String(isDark()));
+  // The scene's controls label themselves in CSS; the header button reports a state
+  document.querySelectorAll("[data-theme-toggle][aria-pressed], .theme-toggle").forEach((button) => {
+    button.setAttribute("aria-pressed", String(isDark()));
   });
 }
 
@@ -18,9 +16,14 @@ function apply(dark: boolean) {
   sync();
 }
 
+// The sun and moon always turn forward, half a circle per switch (see HeroScene)
+let turn: number | undefined;
+
 document.addEventListener("click", (event) => {
   if (!(event.target as Element).closest("[data-theme-toggle]")) return;
   const dark = !isDark();
+  turn = (turn ?? (isDark() ? 180 : 0)) + 180;
+  root.style.setProperty("--turn", `${turn}deg`);
   try {
     localStorage.setItem("theme", dark ? "dark" : "light");
   } catch (_) {}
@@ -30,9 +33,13 @@ document.addEventListener("click", (event) => {
 // A page restored by back/forward may predate the last theme change
 window.addEventListener("pageshow", (event) => {
   if (!event.persisted) return;
+  turn = undefined;
+  root.style.removeProperty("--turn");
   try {
     apply(localStorage.getItem("theme") === "dark");
   } catch (_) {}
 });
 
 sync();
+
+export {};
