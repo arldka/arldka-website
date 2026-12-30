@@ -10,7 +10,7 @@ const langs = Object.keys(languages) as Lang[];
 
 <Layout title="404" translations={[]} noindex cjk>
   <HeroScene slot="hero">
-    <main class="container lost">
+    <div class="container lost">
       {langs.map((l, i) => {
         const Heading = i === 0 ? "h1" : "h2";
         return (
@@ -20,7 +20,7 @@ const langs = Object.keys(languages) as Lang[];
           </section>
         );
       })}
-    </main>
+    </div>
   </HeroScene>
 </Layout>
 

@@ -227,19 +227,17 @@ hr {
 
 .muted { color: var(--color-text-muted); }
 
-/* The box holding the header and the landscape scene (homepage and 404) */
+/* The box holding the landscape scene (homepage and 404) */
 .hero {
   position: relative;
   display: flex;
   flex-direction: column;
-  height: 928px;
+  height: 844px; /* 928px with the header above it */
   overflow: hidden;
 }
 
-.hero > header { z-index: 1; }
-
 @media (max-width: 600px) {
-  .hero { height: 888px; }
+  .hero { height: 760px; }
 }
 
 .hero[data-offscreen] * {

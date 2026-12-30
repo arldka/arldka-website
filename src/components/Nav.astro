@@ -47,9 +47,8 @@ const norm = (p: string) => p.replace(/\/$/, "");
       class="quiet"
       title={t("a11y.switchLang")}
       hreflang={lang === "en" ? "zh-CN" : "en"}
-      lang={lang === "en" ? "zh-CN" : "en"}
     >
-      {t("nav.switchLang")}
+      <span lang={lang === "en" ? "zh-CN" : "en"}>{t("nav.switchLang")}</span>
     </a>
     <ThemeToggle />
   </div>
@@ -57,7 +56,6 @@ const norm = (p: string) => p.replace(/\/$/, "");
 
 <style>
   .site-header {
-    position: relative; /* above the homepage scene */
     display: flex;
     flex-wrap: wrap;
     align-items: center;
