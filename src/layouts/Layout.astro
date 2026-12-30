@@ -32,7 +32,7 @@ const {
   type = "website",
   publishedTime,
   modifiedTime,
-  image = "/og/default.png",
+  image,
   cjk = false,
 } = Astro.props;
 const lang = (Astro.currentLocale ?? "en") as Lang;
@@ -40,7 +40,8 @@ const altLang = getAlternateLang(lang);
 const description = descriptionProp ?? useTranslations(lang)("site.description");
 const path = stripLocale(Astro.url.pathname, lang);
 const fullTitle = `${title} — arldka`;
-const ogImage = new URL(image, Astro.site).href;
+const defaultImage = lang === "zh-CN" ? "/og/zh-CN/default.png" : "/og/default.png";
+const ogImage = new URL(image ?? defaultImage, Astro.site).href;
 const canonicalHref = new URL(Astro.url.pathname, Astro.site).href;
 const alternates = translations.map((l) => ({
   hreflang: l,

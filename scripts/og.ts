@@ -147,6 +147,17 @@ counts[
   )
 ]++;
 
+counts[
+  await write(join(OUT_DIR, "zh-CN", "default.png"), null, () =>
+    card({
+      title: "洛伦亚瑟",
+      description: "平台工程师。Kubernetes、家庭实验室与基础设施笔记。",
+      tags: ["kubernetes", "homelab", "platform-engineering"],
+      meta: "arldka.cloud",
+    }),
+  )
+]++;
+
 for (const lang of await readdir(BLOG_DIR)) {
   for (const file of await readdir(join(BLOG_DIR, lang))) {
     if (!/\.mdx?$/.test(file)) continue;
