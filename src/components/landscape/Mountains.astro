@@ -10,15 +10,21 @@ interface Props {
 
 const { drift = false } = Astro.props;
 
-// Three periods side by side: enough for any viewport up to two periods wide
+// Three periods side by side: enough for any viewport up to two periods wide.
+// CSS narrows the layers on smaller screens, to keep the moving bitmaps small.
 const copies = [0, PERIOD, PERIOD * 2];
 const width = PERIOD * copies.length;
+
+// Only the part that shows is allocated: the peaks start below y=170, and the
+// reflection is just the bottom 150px.
+const NEAR = 320;
+const WATER = 150;
 const layers = ranges.map((range, i) => ({ ...range, n: i + 1 }));
 ---
 
 <div class:list={["range", "near", { drift }]} aria-hidden="true">
   {layers.map(({ n, d, opacity, seconds }) => (
-    <svg class="layer" style={`--period: ${seconds}s`} width={width} height={HEIGHT} viewBox={`0 0 ${width} ${HEIGHT}`}>
+    <svg class="layer" style={`--period: ${seconds}s`} width={width} height={NEAR}>
       <defs>
         <linearGradient id={`ink-fade-${n}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="currentColor" stop-opacity={opacity} />
@@ -32,7 +38,7 @@ const layers = ranges.map((range, i) => ({ ...range, n: i + 1 }));
           <use href={`#ink-shape-${n}`} fill={`url(#ink-fade-${n})`} />
         </g>
       </defs>
-      {copies.map((x) => <use href={`#ink-range-${n}`} x={x} />)}
+      {copies.map((x) => <use href={`#ink-range-${n}`} x={x} y={NEAR - HEIGHT} />)}
     </svg>
   ))}
 </div>
@@ -40,8 +46,8 @@ const layers = ranges.map((range, i) => ({ ...range, n: i + 1 }));
 <div class:list={["range", "water", { drift }]} aria-hidden="true">
   <div class="flip">
     {layers.map(({ n, seconds }) => (
-      <svg class="layer" style={`--period: ${seconds}s`} width={width} height={HEIGHT} viewBox={`0 0 ${width} ${HEIGHT}`}>
-        {copies.map((x) => <use href={`#ink-range-${n}`} x={x} />)}
+      <svg class="layer" style={`--period: ${seconds}s`} width={width} height={WATER}>
+        {copies.map((x) => <use href={`#ink-range-${n}`} x={x} y={WATER - HEIGHT} />)}
       </svg>
     ))}
   </div>
@@ -76,6 +82,15 @@ const layers = ranges.map((range, i) => ({ ...range, n: i + 1 }));
   }
 
   .layer { position: absolute; left: 0; bottom: 0; }
+
+  /* Each layer must cover the viewport plus the one period it drifts */
+  @media (max-width: 1680px) {
+    .layer { width: 3360px; }
+  }
+
+  @media (max-width: 600px) {
+    .layer { width: 2520px; }
+  }
 
   .drift .layer {
     will-change: transform;

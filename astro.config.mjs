@@ -29,7 +29,7 @@ export default defineConfig({
   },
   markdown: {
     shikiConfig: {
-      themes: { light: "github-light", dark: "github-dark" },
+      themes: { light: "github-light-high-contrast", dark: "github-dark-default" },
     },
   },
   // No fallbacks here: the full stack is in global.css. A generic family after

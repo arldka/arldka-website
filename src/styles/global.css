@@ -251,3 +251,8 @@ hr {
 @media (prefers-reduced-motion: no-preference) {
   @view-transition { navigation: auto; }
 }
+
+/* The light code theme's comment grey is 4.37:1 on our block background; darken it */
+:root:not([data-theme="dark"]) .astro-code span[style*="#66707B"] {
+  color: #5c6570 !important;
+}
