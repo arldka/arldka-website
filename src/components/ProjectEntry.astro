@@ -1,0 +1,36 @@
+---
+import { useTranslations, joinList, type Lang } from "@/i18n/ui";
+
+interface Props {
+  name: string;
+  description: string;
+  tags: string[];
+  source?: string;
+  site?: string;
+  /** Smaller title, for contributions and projects that are no longer active. */
+  compact?: boolean;
+}
+
+const { name, description, tags, source, site, compact = false } = Astro.props;
+const lang = (Astro.currentLocale ?? "en") as Lang;
+const t = useTranslations(lang);
+const href = site ?? source;
+---
+
+<article class:list={{ compact }}>
+  <h3>{href ? <a href={href} class="quiet" target="_blank" rel="noopener noreferrer">{name}</a> : name}</h3>
+  {description && <p>{description}</p>}
+  <p class="meta muted">
+    {tags.length > 0 && <span>{joinList(tags, lang)}</span>}
+    {site && <a href={site} target="_blank" rel="noopener noreferrer" aria-label={`${t("projects.visitSite")}: ${name}`}>{t("projects.visitSite")}</a>}
+    {source && <a href={source} target="_blank" rel="noopener noreferrer" aria-label={`${t("projects.viewSource")}: ${name}`}>{t("projects.viewSource")}</a>}
+  </p>
+</article>
+
+<style>
+  article { display: flex; flex-direction: column; gap: var(--space-2); overflow-wrap: anywhere; }
+  h3 { font-size: 1.75rem; letter-spacing: -0.025em; }
+  .compact { gap: var(--space-1); }
+  .compact h3 { font-size: 1.3125rem; }
+  .meta { display: flex; flex-wrap: wrap; column-gap: var(--space-6); }
+</style>

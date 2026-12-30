@@ -25,6 +25,20 @@ export interface ContributedProject {
 
 export const projects: Project[] = [
   {
+    name: "kubenoir",
+    description: {
+      en: "A browser-based, open-source detective game where you play a 1940s-style noir investigator and debug simulated Kubernetes incidents from a web terminal, using a Rust/WASM engine that runs a simulated cluster in your browser.",
+      "zh-CN": "一款基于浏览器的开源侦探游戏，你扮演一位 1940 年代黑色电影风格的侦探，通过网页终端调试模拟的 Kubernetes 故障。游戏使用 Rust/WASM 引擎，在浏览器中运行模拟集群。"
+    },
+    tags: ["Rust", "WASM" ,"SvelteKit", "Tailwind CSS"],
+    status: "active",
+    wip: false,
+    featured: true,
+    openness: "open-source",
+    source: "https://github.com/arldka/kubenoir",
+    site: "https://kubenoir.arldka.cloud"
+  },
+  {
     name: "arldka-website",
     description: {
       en: "This site. Personal portfolio built with Astro v7, static, bilingual (EN/ZH-CN), deployed on Cloudflare Pages.",
@@ -62,20 +76,6 @@ export const projects: Project[] = [
     wip: false,
     openness: "open-source",
     source: "https://gitlab.com/arldka/kubernetes-homelab",
-  },
-  {
-    name: "kubenoir",
-    description: {
-      en: "A browser-based, open-source detective game where you play a 1940s-style noir investigator and debug simulated Kubernetes incidents from a web terminal, using a Rust/WASM engine that runs a simulated cluster in your browser.",
-      "zh-CN": "一款基于浏览器的开源侦探游戏，你扮演一位 1940 年代黑色电影风格的侦探，通过网页终端调试模拟的 Kubernetes 故障。游戏使用 Rust/WASM 引擎，在浏览器中运行模拟集群。"
-    },
-    tags: ["Rust", "WASM" ,"SvelteKit", "Tailwind CSS"],
-    status: "active",
-    wip: false,
-    featured: true,
-    openness: "open-source",
-    source: "https://github.com/arldka/kubenoir",
-    site: "https://kubenoir.arldka.cloud"
   },
   {
     name: "Petra",

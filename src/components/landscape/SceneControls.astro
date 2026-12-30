@@ -1,0 +1,53 @@
+---
+// "Let the sun set". Both labels are in the HTML and CSS shows the one that
+// applies, so it is right from the first paint.
+import { useTranslations, type Lang } from "@/i18n/ui";
+
+const t = useTranslations((Astro.currentLocale ?? "en") as Lang);
+---
+
+<div class="controls container">
+  <button type="button" data-theme-toggle>
+    <span class="when-light">{t("scene.sunset")}</span>
+    <span class="when-dark">{t("scene.sunrise")}</span>
+  </button>
+</div>
+
+<script>
+  import "@/scripts/theme";
+  import "@/scripts/motion";
+</script>
+
+<style>
+  .controls {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 4px;
+    display: flex;
+    z-index: 1;
+  }
+
+  button {
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--color-text-muted);
+    font: inherit;
+    font-size: 0.9375rem;
+    cursor: pointer;
+  }
+
+  button:hover { color: var(--color-text); }
+
+  :global(:root:not([data-theme="dark"])) .when-dark,
+  :global([data-theme="dark"]) .when-light {
+    display: none;
+  }
+
+  /* The button needs JavaScript */
+  @media (scripting: none) {
+    .controls { display: none; }
+  }
+</style>

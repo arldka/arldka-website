@@ -2,6 +2,10 @@
 import Layout from "@/layouts/Layout.astro";
 import { useTranslations, localeStaticPaths, getLang, formatDate } from "@/i18n/ui";
 import { getRelativeLocaleUrl } from "astro:i18n";
+import ProjectEntry from "@/components/ProjectEntry.astro";
+import HeroScene from "@/components/landscape/HeroScene.astro";
+import { inscription, seal } from "@/lib/inscription";
+import { Font } from "astro:assets";
 import { getPostsByLang, splitId } from "@/lib/blog";
 import { projects } from "@/data/projects";
 import type { GetStaticPaths } from "astro";
@@ -17,298 +21,149 @@ const allPosts = await getPostsByLang(lang);
 
 const featuredPosts = allPosts.filter((p) => p.data.featured);
 const displayPosts = featuredPosts.length > 0 ? featuredPosts.slice(0, 3) : allPosts.slice(0, 3);
-
 ---
 
 <Layout title={t("nav.home")}>
-  <div class="container page-home">
-    <section class="hero">
-      <h1 class="hero-name">Arthur Laurent</h1>
-      <p class="hero-tagline">{t("home.tagline")}</p>
-      <p class="hero-certs tag">{t("home.certBadges")}</p>
-    </section>
+  <Font slot="head" cssVariable="--font-noto-serif-sc" />
 
-    <section class="section-now">
-      <h2>{t("home.nowHeading")}</h2>
-      <p>{t("home.now")}</p>
+  <HeroScene slot="hero">
+    <div class="container intro">
+      <div class="who">
+        <h1>{t("site.name")}</h1>
+        <p class="muted">{t("home.tagline")}</p>
+      </div>
+      <div class="inscription" lang="zh-CN">
+        <p>{inscription[0]}</p>
+        <div>
+          <p>{inscription[1]}</p>
+          <span class="seal" aria-hidden="true">{seal}</span>
+        </div>
+      </div>
+    </div>
+  </HeroScene>
+
+  <div class="page page-home">
+    <section class="now">
+      <h2 class="label">{t("home.nowHeading")}</h2>
+      <p class="now-text">{t("home.now")}</p>
+      <p class="muted">{t("home.certBadges")}</p>
     </section>
 
     {featuredProjects.length > 0 && (
-      <section class="section-featured">
-        <div class="section-header">
-          <h2 class="section-label">{t("home.featuredProjectsHeading")}</h2>
-          <a href={getRelativeLocaleUrl(lang, "projects", { normalizeLocale: false })} class="view-all">
-            {t("home.viewAll")}
-          </a>
+      <section class="featured">
+        <div class="section-header muted">
+          <h2 class="label">{t("home.featuredProjectsHeading")}</h2>
+          <a href={getRelativeLocaleUrl(lang, "projects", { normalizeLocale: false })}>{t("home.viewAllProjects")}</a>
         </div>
-        <ul class="featured-projects" role="list">
-          {featuredProjects.map((p) => (
-            <li class="fp-card">
-              <div class="fp-top">
-                <div class="fp-title">
-                  <span class="fp-name">{p.name}</span>
-                  <div class="fp-badges">
-                    {p.openness === "open-source" && <span class="badge openness-open-source">{t("projects.openness.open-source")}</span>}
-                    {p.openness === "open-core"    && <span class="badge openness-open-core">{t("projects.openness.open-core")}</span>}
-                    {p.wip && <span class="badge wip">{t("projects.wip")}</span>}
-                  </div>
-                </div>
-                {p.source && (
-                  <a href={p.source} class="fp-link" target="_blank" rel="noopener noreferrer">
-                    {t("projects.viewSource")} ↗
-                  </a>
-                )}
-              </div>
-              <p class="fp-desc">{p.description[lang]}</p>
-              <ul class="fp-tags" role="list">
-                {p.tags.slice(0, 4).map((tag) => <li><span class="tag">{tag}</span></li>)}
-              </ul>
-            </li>
-          ))}
-        </ul>
+        {featuredProjects.map((p) => (
+          <ProjectEntry name={p.name} description={p.description[lang]} tags={p.tags.slice(0, 4)} source={p.source} site={p.site} />
+        ))}
       </section>
     )}
 
     {displayPosts.length > 0 && (
-      <section class="section-featured">
-        <div class="section-header">
-          <h2 class="section-label">{t("home.featuredPostsHeading")}</h2>
-          <a href={getRelativeLocaleUrl(lang, "blog", { normalizeLocale: false })} class="view-all">
-            {t("home.viewAll")}
-          </a>
+      <section class="featured">
+        <div class="section-header muted">
+          <h2 class="label">{t("home.featuredPostsHeading")}</h2>
+          <a href={getRelativeLocaleUrl(lang, "blog", { normalizeLocale: false })}>{t("home.viewAllPosts")}</a>
         </div>
-        <ul class="featured-posts" role="list">
-          {displayPosts.map((post) => {
-            const { slug } = splitId(post.id);
-            return (
-              <li class="post-row">
-                <a href={getRelativeLocaleUrl(lang, `blog/${slug}`, { normalizeLocale: false })} class="post-row-link">
-                  <span class="post-row-title">{post.data.title}</span>
-                  <span class="post-row-date">
-                    {formatDate(post.data.pubDate, lang)}
-                  </span>
-                </a>
-                {post.data.description && <p class="post-row-desc">{post.data.description}</p>}
-              </li>
-            );
-          })}
-        </ul>
+        {displayPosts.map((post) => (
+          <article class="post-entry">
+            <h3>
+              <a href={getRelativeLocaleUrl(lang, `blog/${splitId(post.id).slug}`, { normalizeLocale: false })} class="quiet">
+                {post.data.title}
+              </a>
+            </h3>
+            <p>{post.data.description}</p>
+            <p class="muted">{formatDate(post.data.pubDate, lang)}</p>
+          </article>
+        ))}
       </section>
     )}
-
-    <section class="section-links">
-      <a href={getRelativeLocaleUrl(lang, "about", { normalizeLocale: false })}>{t("nav.about")}</a>
-      <span class="sep">·</span>
-      <a href={getRelativeLocaleUrl(lang, "projects", { normalizeLocale: false })}>{t("nav.projects")}</a>
-      <span class="sep">·</span>
-      <a href={getRelativeLocaleUrl(lang, "blog", { normalizeLocale: false })}>{t("nav.blog")}</a>
-      {/* Memo: re-enable once the Ech0 instance is hosted
-      <span class="sep">·</span>
-      <a href="https://memo.arldka.cloud" target="_blank" rel="noopener noreferrer">{t("nav.memo")} ↗</a>
-      */}
-    </section>
   </div>
 </Layout>
 
 <style>
-  .page-home {
-    padding-top: var(--space-16);
-    padding-bottom: var(--space-16);
+  .intro {
     display: flex;
-    flex-direction: column;
-    gap: var(--space-12);
-  }
-
-  .hero { display: flex; flex-direction: column; gap: var(--space-3); }
-
-  .hero-name {
-    font-size: 2.5rem;
-    font-family: var(--font-mono);
-    letter-spacing: -0.02em;
-  }
-
-  .hero-tagline { font-size: 1.1rem; color: var(--color-text-muted); max-width: none; }
-  .hero-certs { align-self: flex-start; }
-
-  .section-now {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    border-left: 2px solid var(--color-accent);
-    padding-left: var(--space-4);
-  }
-
-  .section-now h2 {
-    font-size: 0.8rem;
-    font-family: var(--font-mono);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--color-accent);
-  }
-
-  /* shared section chrome */
-  .section-featured { display: flex; flex-direction: column; gap: var(--space-4); }
-
-  .section-header {
-    display: flex;
-    align-items: baseline;
+    flex-wrap: wrap;
     justify-content: space-between;
-    gap: var(--space-4);
-  }
-
-  .section-label {
-    font-size: 0.8rem;
-    font-family: var(--font-mono);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--color-text-muted);
-  }
-
-  .view-all {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    color: var(--color-text-muted);
-    text-decoration: none;
-  }
-
-  .view-all:hover { color: var(--color-accent); }
-
-  /* featured projects */
-  .featured-projects {
-    list-style: none;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-    gap: var(--space-4);
-  }
-
-  .fp-card {
-    background: var(--color-bg-alt);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    padding: var(--space-6);
-    height: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    transition: border-color 0.15s;
-  }
-
-  .fp-card:hover { border-color: var(--color-accent); }
-
-  .fp-top {
-    display: flex;
     align-items: flex-start;
-    justify-content: space-between;
-    gap: var(--space-4);
+    gap: 36px;
+    padding-top: clamp(28px, 5vw, 64px);
   }
 
-  .fp-title {
+  .who { display: flex; flex-direction: column; gap: 14px; }
+  h1 { line-height: 1.05; }
+  .who p { font-size: 1.375rem; line-height: 1.4; }
+
+  /* Read right to left, top to bottom, with the seal under the last line */
+  .inscription {
     display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    flex-wrap: wrap;
+    flex-direction: row-reverse;
+    gap: 18px;
+    height: 300px;
+    margin-left: auto;
+    font-family: var(--font-serif);
+    font-size: 1.1875rem;
   }
 
-  .fp-name {
-    font-family: var(--font-mono);
-    font-size: 0.95rem;
-    font-weight: 600;
-  }
-
-  .fp-badges { display: flex; gap: var(--space-1); flex-wrap: wrap; }
-
-  .fp-desc {
-    font-size: 0.9rem;
-    color: var(--color-text-muted);
-    display: -webkit-box;
-    -webkit-line-clamp: 3;
-    line-clamp: 3;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  .fp-tags {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1);
-    margin-top: auto;
-  }
-
-  .fp-link {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    color: var(--color-text-muted);
-    text-decoration: none;
-    white-space: nowrap;
-    flex-shrink: 0;
-  }
-
-  .fp-link:hover { color: var(--color-text); }
-
-  /* badge styles (mirrors projects page) */
-  .badge {
-    font-size: 0.68rem;
-    font-family: var(--font-mono);
-    border: 1px solid;
-    padding: 0.1em 0.45em;
-    border-radius: var(--radius-sm);
+  .inscription p {
+    writing-mode: vertical-rl;
+    line-height: 1;
+    letter-spacing: 0.24em;
     white-space: nowrap;
   }
 
-  .openness-open-source { color: #0369a1; background: #f0f9ff; border-color: #bae6fd; }
-  .openness-open-core   { color: #6d28d9; background: #f5f3ff; border-color: #ddd6fe; }
-  .wip                  { color: #b45309; background: #fffbeb; border-color: #fde68a; }
-
-  [data-theme="dark"] .openness-open-source { color: #38bdf8; background: #082f49; border-color: #0c4a6e; }
-  [data-theme="dark"] .openness-open-core   { color: #c4b5fd; background: #1e1b4b; border-color: #4c1d95; }
-  [data-theme="dark"] .wip                  { color: #fcd34d; background: #1c1408; border-color: #78350f; }
-
-  /* featured posts */
-  .featured-posts { list-style: none; display: flex; flex-direction: column; }
-
-  .post-row {
+  .inscription div {
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
-    padding: var(--space-4) 0;
-    border-bottom: 1px solid var(--color-border);
-  }
-
-  .post-row:first-child { border-top: 1px solid var(--color-border); }
-
-  .post-row-link {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: var(--space-4);
-    text-decoration: none;
-    color: var(--color-text);
-  }
-
-  .post-row-link:hover .post-row-title { color: var(--color-accent); }
-
-  .post-row-title { font-weight: 600; font-size: 0.95rem; }
-
-  .post-row-date {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    color: var(--color-text-muted);
-    flex-shrink: 0;
-  }
-
-  .post-row-desc { font-size: 0.875rem; color: var(--color-text-muted); }
-
-  /* nav links row */
-  .section-links {
-    display: flex;
     align-items: center;
-    gap: var(--space-2);
-    font-size: 0.9rem;
+    gap: 14px;
+    padding-top: 38px;
   }
 
-  .sep { color: var(--color-border); }
+  .seal {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 3px;
+    background: var(--color-accent);
+    color: var(--color-bg);
+    font-weight: 700;
+    font-size: 1rem;
+    line-height: 1;
+  }
 
-  .section-links a { color: var(--color-text-muted); text-decoration: none; }
-  .section-links a:hover { color: var(--color-text); }
+  @media (max-width: 600px) {
+    .inscription { height: 250px; font-size: 1.0625rem; }
+  }
+
+  .page-home {
+    gap: clamp(88px, 10vw, 136px);
+    padding-top: clamp(56px, 7vw, 96px);
+    padding-bottom: 120px;
+  }
+
+  .now { display: flex; flex-direction: column; gap: 18px; }
+
+  .now-text {
+    font-size: clamp(1.375rem, 2.3vw, 1.75rem);
+    line-height: 1.42;
+    letter-spacing: -0.015em;
+    text-wrap: pretty;
+  }
+
+  .now-text:lang(zh-CN) { line-height: 1.6; letter-spacing: 0; }
+
+  .featured { display: flex; flex-direction: column; gap: 44px; }
+
+  .section-header { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: var(--space-6); }
+
+  .post-entry { display: flex; flex-direction: column; gap: var(--space-2); }
+
+  .post-entry h3 { font-size: 1.5rem; line-height: 1.3; letter-spacing: -0.02em; text-wrap: balance; }
+  .post-entry h3:lang(zh-CN) { letter-spacing: 0; }
 </style>

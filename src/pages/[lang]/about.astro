@@ -1,6 +1,7 @@
 ---
 import Layout from "@/layouts/Layout.astro";
-import { useTranslations, localeStaticPaths, getLang } from "@/i18n/ui";
+import StillLandscape from "@/components/landscape/StillLandscape.astro";
+import { useTranslations, localeStaticPaths, getLang, joinList, formatPeriod } from "@/i18n/ui";
 import { experiences } from "@/data/experience";
 import { certifications } from "@/data/certifications";
 import type { GetStaticPaths } from "astro";
@@ -12,131 +13,73 @@ const t = useTranslations(lang);
 ---
 
 <Layout title={t("about.heading")}>
-  <div class="container page-about">
-    <h1>{t("about.heading")}</h1>
-    <p class="bio">{t("about.bio")}</p>
+  <div class="page">
+    <section class="intro">
+      <h1>{t("about.heading")}</h1>
+      <p class="bio">{t("about.bio")}</p>
+    </section>
 
     <section class="experience">
-      <h2>{t("about.experienceHeading")}</h2>
-      <ul class="exp-list" role="list">
-        {experiences.map((exp) => (
-          <li class="exp-item">
-            <div class="exp-header">
-              <div>
-                <span class="exp-role">{exp.role[lang]}</span>
-                <span class="exp-company">@ {typeof exp.company === "string" ? exp.company : exp.company[lang]}</span>
-              </div>
-              <span class="exp-period tag">{exp.period}</span>
-            </div>
-            <ul class="exp-desc" role="list">
-              {exp.description[lang].map((point) => <li>{point}</li>)}
-            </ul>
-            <ul class="exp-tags" role="list">
-              {exp.tags.map((tag) => <li><span class="tag">{tag}</span></li>)}
-            </ul>
-          </li>
-        ))}
-      </ul>
+      <h2 class="label">{t("about.experienceHeading")}</h2>
+      {experiences.map((exp) => (
+        <article>
+          <header>
+            <p class="period muted">
+              {!exp.end && <span class="dot" aria-hidden="true" />}
+              {formatPeriod(exp.start, exp.end, lang)}
+            </p>
+            <h3>{exp.role[lang]}</h3>
+            <p class="muted">{typeof exp.company === "string" ? exp.company : exp.company[lang]}</p>
+          </header>
+          <ul class="points" role="list">
+            {exp.description[lang].map((point) => <li>{point}</li>)}
+          </ul>
+          <p class="muted">{joinList(exp.tags, lang)}</p>
+        </article>
+      ))}
     </section>
 
     <section class="certs">
-      <h2>{t("about.certsHeading")}</h2>
-      <ul class="cert-list" role="list">
+      <h2 class="label">{t("about.certsHeading")}</h2>
+      <ul role="list">
         {certifications.map((cert) => (
-          <li>
-            <span class:list={["tag", { "cert-inactive": !cert.active }]}>
-              {cert.name[lang]}{!cert.active ? ` (${lang === "en" ? "Inactive" : "已失效"})` : ""}
-            </span>
+          <li class:list={{ muted: !cert.active }}>
+            {cert.name[lang]}{!cert.active && t("about.inactive")}
           </li>
         ))}
       </ul>
     </section>
   </div>
+  <StillLandscape slot="after" />
 </Layout>
 
 <style>
-  .page-about {
-    padding-top: var(--space-12);
-    padding-bottom: var(--space-16);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-12);
-  }
+  .intro { display: flex; flex-direction: column; gap: var(--space-8); }
 
   .bio {
-    color: var(--color-text-muted);
-    font-size: 1.05rem;
+    font-size: clamp(1.25rem, 2vw, 1.5625rem);
+    line-height: 1.45;
+    letter-spacing: -0.012em;
+    text-wrap: pretty;
   }
 
-  .experience h2,
-  .certs h2 {
-    font-size: 0.8rem;
-    font-family: var(--font-mono);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--color-text-muted);
-    margin-bottom: var(--space-6);
-  }
+  .bio:lang(zh-CN) { line-height: 1.65; letter-spacing: 0; }
 
-  .exp-list {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-8);
-  }
+  .experience { display: flex; flex-direction: column; gap: var(--space-16); }
 
-  .exp-item {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    padding-left: var(--space-4);
-    border-left: 1px solid var(--color-border);
-  }
+  article { display: flex; flex-direction: column; gap: var(--space-4); }
 
-  .exp-header {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: var(--space-4);
-    flex-wrap: wrap;
-  }
+  article header { display: flex; flex-direction: column; gap: var(--space-1); }
 
-  .exp-role { font-weight: 600; }
+  .period { display: flex; align-items: center; gap: 10px; }
 
-  .exp-company {
-    color: var(--color-text-muted);
-    font-size: 0.9rem;
-    margin-left: var(--space-2);
-  }
+  h3 { font-size: 1.75rem; letter-spacing: -0.025em; }
 
-  .exp-period { flex-shrink: 0; }
+  ul { list-style: none; display: flex; flex-direction: column; }
 
-  .exp-desc {
-    color: var(--color-text-muted);
-    font-size: 0.925rem;
-    padding-left: var(--space-4);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-1);
-  }
+  .points { gap: var(--space-3); text-wrap: pretty; }
 
-  .exp-desc li { list-style: disc; }
+  .certs { display: flex; flex-direction: column; gap: var(--space-6); }
 
-  .exp-tags {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
-  .cert-list {
-    list-style: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-  }
-
-  .cert-inactive {
-    opacity: 0.55;
-  }
+  .certs ul { gap: 10px; }
 </style>

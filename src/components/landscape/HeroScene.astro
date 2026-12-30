@@ -1,0 +1,169 @@
+---
+// The living landscape behind the homepage and 404 heroes: drifting ranges, the
+// boat, and a sun that sets for a moon when the theme goes dark. Renders the scene,
+// the page's own content (slot) and the sunset button into the layout's `.hero` box.
+import Mountains from "@/components/landscape/Mountains.astro";
+import Boat from "@/components/landscape/Boat.astro";
+import SceneControls from "@/components/landscape/SceneControls.astro";
+
+const stars = [
+  [33, 250], [41, 150], [47, 330], [56, 120], [62, 270], [70, 190], [24, 340],
+];
+// Glints on the water under the sun or moon: width, height above the base, opacity, delay
+const glints = [
+  [58, 60, 0.75, 0], [42, 46, 0.6, 2], [50, 30, 0.45, 3.4], [26, 12, 0.35, 1.2],
+];
+---
+
+<div class="scene" aria-hidden="true">
+  <div class="stars">
+    {stars.map(([x, y]) => <span style={`left: ${x}%; top: ${y}px`} />)}
+  </div>
+  <div class="sky">
+    <div class="arc">
+      <div class="wheel sun-wheel"><span class="disc sun"></span></div>
+      <div class="wheel moon-wheel"><span class="disc moon"></span></div>
+    </div>
+  </div>
+  <Mountains drift />
+  {["sunlight", "moonlight"].map((light) => (
+    <div class:list={["glints", light]}>
+      {glints.map(([width, bottom, opacity, delay]) => (
+        <span style={`width: ${width}px; bottom: ${bottom}px; opacity: ${opacity}; --delay: ${delay}s`} />
+      ))}
+    </div>
+  ))}
+  <Boat />
+</div>
+
+<div class="content">
+  <slot />
+</div>
+
+<SceneControls />
+
+<style>
+  .scene {
+    position: absolute;
+    inset: 0 0 48px;
+    pointer-events: none;
+  }
+
+  .content { position: relative; z-index: 1; }
+
+  /* Sun and moon ride opposite ends of a wheel centred below the horizon. The arc
+     sways slowly; the wheel turns half a circle when the theme changes. */
+  .sky {
+    position: absolute;
+    inset: 0 0 150px;
+    overflow: hidden;
+  }
+
+  .arc {
+    position: absolute;
+    left: 44%;
+    bottom: -300px;
+    animation: sweep 44s ease-in-out calc(var(--clock, 0s) - 22s) infinite alternate;
+    --sweep: 13deg;
+  }
+
+  @keyframes sweep {
+    from { transform: rotate(calc(-1 * var(--sweep))); }
+    to { transform: rotate(var(--sweep)); }
+  }
+
+  .wheel {
+    position: absolute;
+    rotate: var(--turn, 0deg);
+    transition: rotate 3.2s cubic-bezier(0.6, 0, 0.25, 1);
+  }
+
+  :global([data-theme="dark"]) .wheel { rotate: var(--turn, 180deg); }
+
+  .disc {
+    position: absolute;
+    left: -32px;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+  }
+
+  .sun { top: -592px; background: var(--color-accent); }
+  .moon { top: 528px; background: var(--color-text); }
+
+  .stars {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 2.2s;
+  }
+
+  :global([data-theme="dark"]) .stars { opacity: 0.7; }
+
+  .stars span {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    border-radius: 50%;
+    background: var(--color-text);
+  }
+
+  .glints {
+    position: absolute;
+    left: 44%;
+    bottom: 56px;
+    width: 0;
+    animation: glide 44s ease-in-out calc(var(--clock, 0s) - 22s) infinite alternate;
+    transition: opacity 0.5s;
+    --glide: 126px;
+  }
+
+  @keyframes glide {
+    from { transform: translateX(calc(-1 * var(--glide))); }
+    to { transform: translateX(var(--glide)); }
+  }
+
+  .glints span {
+    position: absolute;
+    height: 2px;
+    border-radius: 2px;
+    background: currentColor;
+    transform: translateX(-50%);
+    animation: shimmer 5s ease-in-out calc(var(--clock, 0s) - var(--delay)) infinite alternate;
+  }
+
+  @keyframes shimmer {
+    from { transform: translateX(-50%); }
+    to { transform: translateX(-42%) scaleX(0.55); }
+  }
+
+  .sunlight { color: var(--color-accent); transition: opacity 1s 2.2s; }
+  .moonlight { color: var(--color-text); opacity: 0; }
+
+  :global([data-theme="dark"]) .sunlight { opacity: 0; transition: opacity 0.5s; }
+  :global([data-theme="dark"]) .moonlight { opacity: 0.8; transition: opacity 1s 2.2s; }
+
+  /* Phones: the inscription stands on the right, so both discs travel on the
+     left. The sun sets back the way the moon rises, and each retraces its path. */
+  @media (max-width: 600px) {
+    .scene :global(.range) {
+      right: -45%;
+      transform: scale(0.72);
+      transform-origin: 0 100%;
+    }
+    .scene :global(.range.water) { transform-origin: 0 0; }
+
+    .arc { left: 32%; --sweep: 7deg; }
+    .glints { left: 32%; --glide: 68px; }
+
+    .sun-wheel, .moon-wheel { rotate: 0deg; }
+    :global([data-theme="dark"]) .sun-wheel { rotate: -180deg; }
+    :global([data-theme="dark"]) .moon-wheel { rotate: 180deg; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .arc, .glints, .glints span { animation: none; }
+    .wheel, .stars,
+    .glints, :global([data-theme="dark"]) .glints { transition: none; }
+  }
+</style>

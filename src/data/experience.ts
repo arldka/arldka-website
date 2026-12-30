@@ -1,7 +1,9 @@
 export interface Experience {
   role: { en: string; "zh-CN": string };
   company: string | { en: string; "zh-CN": string };
-  period: string;
+  /** First and last month, as "YYYY-MM". No `end` means the role is current. */
+  start: string;
+  end?: string;
   description: { en: string[]; "zh-CN": string[] };
   tags: string[];
 }
@@ -10,7 +12,7 @@ export const experiences: Experience[] = [
   {
     role: { en: "Platform Engineer", "zh-CN": "平台工程师" },
     company: { en: "Tech consultancy, Paris", "zh-CN": "技术咨询公司，巴黎" },
-    period: "Dec 2026 — Present",
+    start: "2026-12",
     description: {
       en: [
         "Platform engineering consultant building internal developer platforms on Kubernetes and the cloud.",
@@ -26,7 +28,8 @@ export const experiences: Experience[] = [
   {
     role: { en: "Senior DevOps", "zh-CN": "高级 DevOps 工程师" },
     company: "BforBank (Credit Agricole Group)",
-    period: "Feb 2024 — Aug 2025",
+    start: "2024-02",
+    end: "2025-08",
     description: {
       en: [
         "Automated the upgrade and stability certification of the bank's self-managed GitLab, removing downtime from the upgrade cycle.",
@@ -50,7 +53,8 @@ export const experiences: Experience[] = [
   {
     role: { en: "Senior Cloud Engineer", "zh-CN": "高级云工程师" },
     company: "Devoteam Google Cloud Partner",
-    period: "Feb 2021 — Nov 2023",
+    start: "2021-02",
+    end: "2023-11",
     description: {
       en: [
         "Rebuilt the GCP and Kubernetes architecture of a major French e-commerce company and led the migration of all its services to new GKE clusters and a service mesh.",

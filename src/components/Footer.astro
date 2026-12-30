@@ -1,85 +1,48 @@
 ---
 import { useTranslations, type Lang } from "@/i18n/ui";
-import Icon, { type IconName } from "@/components/Icon.astro";
 
-const lang = (Astro.currentLocale ?? "en") as Lang;
-const t = useTranslations(lang);
+const t = useTranslations((Astro.currentLocale ?? "en") as Lang);
 
 const year = new Date().getFullYear();
 
-const socials: { label: string; href: string; icon: IconName }[] = [
-  { label: "GitHub", href: "https://github.com/arldka", icon: "github" },
-  { label: "GitLab", href: "https://gitlab.com/arldka", icon: "gitlab" },
-  { label: "LinkedIn", href: "https://www.linkedin.com/in/arthur-laurent-fr/", icon: "linkedin" },
+const links = [
+  { label: "arthur.laurent@arldka.cloud", href: "mailto:arthur.laurent@arldka.cloud" },
+  { label: "GitHub", href: "https://github.com/arldka" },
+  { label: "GitLab", href: "https://gitlab.com/arldka" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/arthur-laurent-fr/" },
   // Memo: re-enable once the Ech0 instance is hosted
-  // { label: t("nav.memo"), href: "https://memo.arldka.cloud", icon: "memo" },
-  { label: t("footer.email"), href: "mailto:arthur.laurent@arldka.cloud", icon: "mail" },
+  // { label: t("nav.memo"), href: "https://memo.arldka.cloud" },
 ];
 ---
 
-<footer class="site-footer">
-  <div class="container">
-    <div class="footer-inner">
-      <ul class="footer-links" role="list">
-        {socials.map(({ label, href, icon }) => (
-          <li>
-            <a
-              href={href}
-              target={href.startsWith("mailto") ? undefined : "_blank"}
-              rel="noopener noreferrer"
-              aria-label={label}
-              title={label}
-            >
-              <Icon name={icon} />
-            </a>
-          </li>
-        ))}
-      </ul>
-      <p class="footer-copy">
-        © {year} Arthur Laurent · {t("footer.rights")}
-      </p>
-    </div>
-  </div>
+<footer class="site-footer container">
+  <p>© {year} {t("site.name")}</p>
+  <ul role="list" aria-label={t("a11y.links")}>
+    {links.map(({ label, href }) => (
+      <li>
+        <a href={href} target={href.startsWith("mailto") ? undefined : "_blank"} rel="noopener noreferrer">
+          {label}
+        </a>
+      </li>
+    ))}
+  </ul>
 </footer>
 
 <style>
   .site-footer {
-    border-top: 1px solid var(--color-border);
-    padding: var(--space-8) 0;
-    margin-top: var(--space-16);
-  }
-
-  .footer-inner {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-4);
     flex-wrap: wrap;
+    justify-content: space-between;
+    gap: var(--space-3) 28px;
+    padding-block: var(--space-8) var(--space-12);
   }
 
-  .footer-links {
+  p { color: var(--color-text-muted); }
+
+  ul {
     display: flex;
-    align-items: center;
-    gap: var(--space-2);
+    flex-wrap: wrap;
+    gap: var(--space-3) 28px;
     list-style: none;
-  }
-
-  .footer-links a {
-    display: inline-flex;
-    padding: var(--space-1);
-    border-radius: var(--radius-sm);
-    color: var(--color-text-muted);
-    transition: color 0.15s;
-  }
-
-  .footer-links a:hover,
-  .footer-links a:focus-visible {
-    color: var(--color-accent);
-  }
-
-  .footer-copy {
-    font-size: 0.8rem;
-    color: var(--color-text-muted);
-    max-width: none;
   }
 </style>

@@ -1,0 +1,48 @@
+---
+// The boat and boatman. The lantern is lit at night.
+---
+
+<svg class="boat" width="104" height="58" viewBox="0 0 104 58" aria-hidden="true">
+  <g fill="currentColor">
+    <path d="M4 36Q46 50 100 31Q94 46 80 48L26 49Q12 47 4 36Z" />
+    <path d="M34 41Q35 24 50 23Q66 23 68 39Z" />
+    <path d="M78 35Q77 24 81 20L87 20Q90 26 88 34Z" />
+    <path d="M75 17L84 10L93 17Z" />
+  </g>
+  <circle class="lamp" cx="72" cy="32" r="4.5" />
+  <path d="M92 6L99 56" stroke="currentColor" stroke-width="1.2" />
+</svg>
+
+<style>
+  .boat {
+    position: absolute;
+    left: 14%;
+    bottom: 84px;
+    color: var(--color-text);
+    animation: bob 7s ease-in-out var(--clock, 0s) infinite alternate;
+  }
+
+  @keyframes bob {
+    to { transform: translate(10px, 4px) rotate(-1.6deg); }
+  }
+
+  .lamp {
+    fill: var(--color-accent);
+    opacity: 0;
+    transition: opacity 1s;
+  }
+
+  :global([data-theme="dark"]) .lamp {
+    opacity: 1;
+    transition: opacity 1s 1.6s;
+  }
+
+  @media (max-width: 600px) {
+    .boat { left: 54%; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .boat { animation: none; }
+    .lamp, :global([data-theme="dark"]) .lamp { transition: none; }
+  }
+</style>

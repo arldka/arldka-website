@@ -4,50 +4,28 @@ import { useTranslations, type Lang } from "@/i18n/ui";
 const t = useTranslations((Astro.currentLocale ?? "en") as Lang);
 ---
 
-<button class="theme-toggle" id="theme-toggle" aria-label={t("a11y.toggleTheme")} title={t("a11y.toggleTheme")}>
-  <span class="icon-light">☀</span>
-  <span class="icon-dark">☽</span>
+<button type="button" class="theme-toggle" data-theme-toggle aria-label={t("a11y.toggleTheme")} title={t("a11y.toggleTheme")}>
+  <svg aria-hidden="true" focusable="false" width="18" height="18" viewBox="0 0 18 18">
+    <circle cx="9" cy="9" r="7.25" fill="none" stroke="currentColor" stroke-width="1.5" />
+    <path d="M9 1.75a7.25 7.25 0 0 1 0 14.5z" fill="currentColor" />
+  </svg>
 </button>
 
 <script>
-  // Initial theme is applied by the inline script in Layout.astro (no flash); only react to clicks here.
-  const btn = document.getElementById("theme-toggle");
-  const root = document.documentElement;
-
-  const sync = () => btn?.setAttribute("aria-pressed", String(root.dataset.theme === "dark"));
-  sync();
-
-  btn?.addEventListener("click", () => {
-    const next = root.dataset.theme === "dark" ? "light" : "dark";
-    root.dataset.theme = next === "dark" ? "dark" : "";
-    try {
-      localStorage.setItem("theme", next);
-    } catch (_) {}
-    sync();
-  });
+  import "@/scripts/theme";
 </script>
 
 <style>
   .theme-toggle {
+    width: 44px;
+    height: 44px;
+    margin-right: -12px; /* align the glyph, not the hit area, with the gutter */
+    padding: 0;
+    border: 0;
     background: none;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    padding: var(--space-1) var(--space-2);
+    color: inherit;
     cursor: pointer;
-    color: var(--color-text-muted);
-    font-size: 0.9rem;
-    line-height: 1;
-    display: flex;
-    align-items: center;
-  }
-
-  .theme-toggle:hover {
-    color: var(--color-text);
-    border-color: var(--color-text-muted);
-  }
-
-  :root:not([data-theme="dark"]) .icon-dark,
-  [data-theme="dark"] .icon-light {
-    display: none;
+    display: grid;
+    place-items: center;
   }
 </style>

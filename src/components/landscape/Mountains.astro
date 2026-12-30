@@ -1,0 +1,107 @@
+---
+// The four ink ranges and their reflection in the water. Rendered at most once
+// per page (the ids are fixed). Needs a positioned parent; anchors to its bottom.
+import { ranges, PERIOD, HEIGHT } from "@/lib/landscape/ranges";
+
+interface Props {
+  /** Let the ranges drift, far ones slowest. */
+  drift?: boolean;
+}
+
+const { drift = false } = Astro.props;
+
+// Three periods side by side: enough for any viewport up to two periods wide.
+// CSS narrows the layers on smaller screens, to keep the moving bitmaps small.
+const copies = [0, PERIOD, PERIOD * 2];
+const width = PERIOD * copies.length;
+
+// Only the part that shows is allocated: the peaks start below y=170, and the
+// reflection is just the bottom 150px.
+const NEAR = 320;
+const WATER = 150;
+const layers = ranges.map((range, i) => ({ ...range, n: i + 1 }));
+---
+
+<div class:list={["range", "near", { drift }]} aria-hidden="true">
+  {layers.map(({ n, d, opacity, seconds }) => (
+    <svg class="layer" style={`--period: ${seconds}s`} width={width} height={NEAR}>
+      <defs>
+        <linearGradient id={`ink-fade-${n}`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="currentColor" stop-opacity={opacity} />
+          <stop offset="0.62" stop-color="currentColor" stop-opacity={(opacity * 0.28).toFixed(3)} />
+          <stop offset="0.9" stop-color="currentColor" stop-opacity="0" />
+        </linearGradient>
+        <path id={`ink-shape-${n}`} d={d} />
+        <g id={`ink-range-${n}`}>
+          {/* An opaque base hides the range behind, then the ink wash */}
+          <use href={`#ink-shape-${n}`} style="fill: var(--color-bg)" />
+          <use href={`#ink-shape-${n}`} fill={`url(#ink-fade-${n})`} />
+        </g>
+      </defs>
+      {copies.map((x) => <use href={`#ink-range-${n}`} x={x} y={NEAR - HEIGHT} />)}
+    </svg>
+  ))}
+</div>
+
+<div class:list={["range", "water", { drift }]} aria-hidden="true">
+  <div class="flip">
+    {layers.map(({ n, seconds }) => (
+      <svg class="layer" style={`--period: ${seconds}s`} width={width} height={WATER}>
+        {copies.map((x) => <use href={`#ink-range-${n}`} x={x} y={WATER - HEIGHT} />)}
+      </svg>
+    ))}
+  </div>
+</div>
+
+<style define:vars={{ drift: `${-PERIOD}px` }}>
+  .range {
+    position: absolute;
+    left: 0;
+    right: 0;
+    overflow: hidden;
+    pointer-events: none;
+    color: var(--color-text);
+  }
+
+  .near { bottom: 150px; height: 480px; }
+
+  .water {
+    bottom: 0;
+    height: 150px;
+    opacity: 0.3;
+    mask-image: linear-gradient(#000, transparent);
+  }
+
+  .flip {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 480px;
+    transform: scaleY(-1);
+  }
+
+  .layer { position: absolute; left: 0; bottom: 0; }
+
+  /* Each layer must cover the viewport plus the one period it drifts */
+  @media (max-width: 1680px) {
+    .layer { width: 3360px; }
+  }
+
+  @media (max-width: 600px) {
+    .layer { width: 2520px; }
+  }
+
+  .drift .layer {
+    will-change: transform;
+    animation: drift var(--period) linear var(--clock, 0s) infinite;
+  }
+
+  @keyframes drift {
+    to { transform: translateX(var(--drift)); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .drift .layer { animation: none; will-change: auto; }
+  }
+</style>

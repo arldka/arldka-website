@@ -3,6 +3,7 @@
  *
  *   bun run diagrams            render sources that changed since their last render
  *   bun run diagrams --force    render everything
+ *   bun run diagrams --retheme  only re-apply theme colours to the rendered SVGs (no network)
  *
  * Sources live in `diagrams/<lang>/<post-slug>/` (any depth works). The diagram
  * type comes from the file extension (see TYPES). Output goes to
@@ -85,6 +86,45 @@ function centre(svg: string): string {
   );
 }
 
+/**
+ * Colour as drawn -> theme token. Each colour becomes `var(--dg-<token>, <original>)`:
+ * the light theme shows the original, and global.css sets the tokens for dark.
+ */
+const COLOURS: Record<string, string[]> = {
+  text: ["#1a1a18", "#000000", "rgb(0,0,0)", "black"],
+  muted: ["#6b6b65", "#676c7e", "#9499ab", "#666", "#999", "rgb(107,107,101)"],
+  card: ["#ffffff", "hsl(-120,0%,100%)", "hsl(180,0%,100%)", "white"],
+  bg: ["#fafaf8"],
+  alt: ["#f0efe9", "#eaeaea", "#eef1f8"],
+  border: ["#e2e0d8", "hsl(-120,0%,90%)"],
+  accent: ["#d97706", "#b45309"],
+  note: ["#fef3c7", "#edf2ae"],
+  blue: ["#0d32b2", "#1d4ed8"],
+  "blue-bg": ["#dbeafe"],
+};
+const TOKEN_OF = new Map(Object.entries(COLOURS).flatMap(([token, list]) => list.map((c) => [c, token])));
+
+const escape = (s: string) => s.replace(/[()]/g, "\\$&");
+const codes = [...TOKEN_OF.keys()].filter((c) => c !== "white" && c !== "black");
+// Hex/rgb/hsl anywhere; the words white and black only as a paint value.
+// The lookbehind skips colours already wrapped, so re-running changes nothing.
+const PAINT = new RegExp(
+  `(?<!var\\(--dg-[a-z-]+, )(?:(?:${codes.map(escape).join("|")})(?![0-9a-f])|(?<=(?:fill|stroke|color)(?::|=")\\s*)(?:white|black)\\b)`,
+  "gi",
+);
+
+function retheme(svg: string): string {
+  // Masks use white and black to mean visible and hidden: leave them alone
+  return svg
+    .split(/(<mask\b[\s\S]*?<\/mask>)/)
+    .map((part) =>
+      part.startsWith("<mask")
+        ? part
+        : part.replace(PAINT, (c) => `var(--dg-${TOKEN_OF.get(c.toLowerCase())}, ${c})`),
+    )
+    .join("");
+}
+
 async function render(type: string, source: string): Promise<string> {
   const res = await fetch(`${KROKI_URL}/${type}/svg`, {
     method: "POST",
@@ -94,7 +134,14 @@ async function render(type: string, source: string): Promise<string> {
   });
   const body = await res.text();
   if (!res.ok) throw new Error(`${res.status} ${res.statusText}\n${body.trim()}`);
-  return centre(body);
+  return retheme(centre(body));
+}
+
+if (args.includes("--retheme")) {
+  for await (const file of walk(OUT_DIR)) {
+    if (file.endsWith(".svg")) await writeFile(file, retheme(await readFile(file, "utf8")));
+  }
+  process.exit(0);
 }
 
 let rendered = 0;

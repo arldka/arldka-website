@@ -66,7 +66,7 @@ const t = useTranslations((Astro.currentLocale ?? "en") as Lang);
         if (!svg) return;
         // Show a copy, so the preview in the article stays as it is.
         stage.replaceChildren(svg.cloneNode(true));
-        dialog.showModal(); // Esc closes it natively
+        dialog.showModal();
         document.documentElement.style.overflow = "hidden";
         stage.focus();
         // On a phone, "fit to width" is unreadable: start zoomed in instead.
@@ -76,17 +76,32 @@ const t = useTranslations((Astro.currentLocale ?? "en") as Lang);
         stage.scrollTo(0, 0);
       });
 
+      // Play the closing animation before closing. With reduced motion there is
+      // none, and this closes straight away.
+      const close = async () => {
+        dialog.classList.add("closing");
+        await Promise.allSettled(dialog.getAnimations().map((animation) => animation.finished));
+        dialog.close();
+      };
+
+      // Esc: animate too (a second Esc closes at once)
+      dialog.addEventListener("cancel", (event) => {
+        event.preventDefault();
+        close();
+      });
+
       dialog.addEventListener("close", () => {
+        dialog.classList.remove("closing");
         document.documentElement.style.overflow = "";
         stage.replaceChildren();
       });
 
       // A click on the backdrop lands on the dialog itself, not on its content.
       dialog.addEventListener("click", (event) => {
-        if (event.target === dialog) dialog.close();
+        if (event.target === dialog) close();
       });
 
-      this.querySelector("[data-close]")?.addEventListener("click", () => dialog.close());
+      this.querySelector("[data-close]")?.addEventListener("click", close);
       this.querySelector("[data-zoom-in]")?.addEventListener("click", () => setZoom(zoom * STEP));
       this.querySelector("[data-zoom-out]")?.addEventListener("click", () => setZoom(zoom / STEP));
       this.querySelector("[data-zoom-reset]")?.addEventListener("click", () => {
@@ -163,9 +178,8 @@ const t = useTranslations((Astro.currentLocale ?? "en") as Lang);
     font: inherit;
     color: inherit;
     cursor: zoom-in;
-    /* Diagrams are rendered on a light canvas, so keep it light in dark mode too. */
-    background: #fafaf8;
-    border: 1px solid var(--color-text-muted);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     transition: border-color 0.15s;
   }
@@ -189,13 +203,13 @@ const t = useTranslations((Astro.currentLocale ?? "en") as Lang);
     font-family: var(--font-mono);
     font-size: 0.7rem;
     line-height: 1.6;
-    color: #6b6b65;
-    background: #fafaf8;
+    color: var(--color-text-muted);
+    background: var(--color-bg);
     border-radius: var(--radius-sm);
   }
 
   .frame:hover .hint,
-  .frame:focus-visible .hint { color: var(--color-accent); }
+  .frame:focus-visible .hint { color: var(--color-text); }
 
   /* Fullscreen view */
   .viewer {
@@ -205,8 +219,8 @@ const t = useTranslations((Astro.currentLocale ?? "en") as Lang);
     max-width: none;
     max-height: none;
     padding: 0;
-    color: #1a1a18;
-    background: #fafaf8;
+    color: var(--color-text);
+    background: var(--color-bg);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
   }
@@ -214,6 +228,29 @@ const t = useTranslations((Astro.currentLocale ?? "en") as Lang);
   .viewer::backdrop { background: rgb(0 0 0 / 0.6); }
 
   .viewer[open] { display: flex; }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .viewer[open] { animation: viewer-in 0.2s ease-out; }
+    .viewer[open]::backdrop { animation: backdrop-in 0.2s ease-out; }
+    .viewer.closing { animation: viewer-out 0.16s ease-in forwards; }
+    .viewer.closing::backdrop { animation: backdrop-out 0.16s ease-in forwards; }
+  }
+
+  @keyframes viewer-in {
+    from { opacity: 0; transform: scale(0.95); }
+  }
+
+  @keyframes viewer-out {
+    to { opacity: 0; transform: scale(0.95); }
+  }
+
+  @keyframes backdrop-in {
+    from { opacity: 0; }
+  }
+
+  @keyframes backdrop-out {
+    to { opacity: 0; }
+  }
 
   .stage {
     flex: 1;
@@ -252,14 +289,14 @@ const t = useTranslations((Astro.currentLocale ?? "en") as Lang);
     font: inherit;
     font-size: 1rem;
     line-height: 1;
-    color: #6b6b65;
-    background: #ffffff;
-    border: 1px solid #e2e0d8;
+    color: var(--color-text-muted);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
     cursor: pointer;
   }
 
-  .toolbar button:hover { color: var(--color-accent); border-color: var(--color-accent); }
+  .toolbar button:hover { color: var(--color-text); border-color: var(--color-accent); }
 
   .toolbar .zoom-label {
     min-width: 3.5rem;

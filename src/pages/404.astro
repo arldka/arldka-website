@@ -1,5 +1,6 @@
 ---
 import Layout from "@/layouts/Layout.astro";
+import HeroScene from "@/components/landscape/HeroScene.astro";
 import { ui, languages, type Lang } from "@/i18n/ui";
 import { getRelativeLocaleUrl } from "astro:i18n";
 
@@ -7,25 +8,34 @@ import { getRelativeLocaleUrl } from "astro:i18n";
 const langs = Object.keys(languages) as Lang[];
 ---
 
-<Layout title="404" translations={[]} noindex>
-  <div class="container page-404">
-    {langs.map((l) => (
-      <section lang={l}>
-        <h1>{ui[l]["404.heading"]}</h1>
-        <p><a href={getRelativeLocaleUrl(l, "", { normalizeLocale: false })}>{ui[l]["404.back"]}</a></p>
-      </section>
-    ))}
-  </div>
+<Layout title="404" translations={[]} noindex cjk>
+  <HeroScene slot="hero">
+    <main class="container lost">
+      {langs.map((l, i) => {
+        const Heading = i === 0 ? "h1" : "h2";
+        return (
+          <section lang={l}>
+            <Heading>{ui[l]["404.heading"]}</Heading>
+            <p><a href={getRelativeLocaleUrl(l, "", { normalizeLocale: false })}>{ui[l]["404.back"]}</a></p>
+          </section>
+        );
+      })}
+    </main>
+  </HeroScene>
 </Layout>
 
 <style>
-  .page-404 {
-    padding-top: var(--space-16);
-    padding-bottom: var(--space-16);
+  .lost {
     display: flex;
-    flex-direction: column;
-    gap: var(--space-8);
+    flex-wrap: wrap;
+    gap: 40px 96px;
+    padding-top: clamp(28px, 5vw, 64px);
   }
 
-  .page-404 a { color: var(--color-link); }
+  section { display: flex; flex-direction: column; gap: 14px; }
+
+  h1, h2 { font-size: clamp(2.5rem, 5vw, 4rem); line-height: 1.08; letter-spacing: -0.035em; }
+  h2:lang(zh-CN) { letter-spacing: 0; }
+
+  p { font-size: 1.25rem; }
 </style>
