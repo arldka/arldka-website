@@ -234,3 +234,8 @@ hr {
 .hero[data-offscreen] * {
   animation-play-state: paused !important;
 }
+
+/* Cross-fade between pages in browsers that support it; no script involved */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+}
