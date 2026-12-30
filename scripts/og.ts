@@ -14,6 +14,7 @@ import { fileURLToPath } from "node:url";
 import { parse as parseYaml } from "yaml";
 import satori from "satori";
 import { Resvg } from "@resvg/resvg-js";
+import { ranges, PERIOD, HEIGHT } from "../src/lib/landscape/ranges.ts";
 
 const force = process.argv.includes("--force");
 const BLOG_DIR = "src/content/blog";
@@ -25,31 +26,29 @@ const C = {
   text: "#1a1a18",
   muted: "#6b6b65",
   accent: "#d97706",
-  accentBg: "#fef3c7",
 };
 
 const font = (pkg: string, file: string) => readFile(`node_modules/@fontsource/${pkg}/files/${file}`);
 const cjkDir = "node_modules/@fontsource/noto-sans-sc/files";
-const cjkSlices = (await readdir(cjkDir)).filter((f) => f.endsWith("-600-normal.woff") && !f.includes("latin"));
+const cjkSlices = (await readdir(cjkDir)).filter((f) => f.endsWith("-400-normal.woff") && !f.includes("latin"));
 
 type Font = NonNullable<Parameters<typeof satori>[1]["fonts"]>[number];
 const fonts: Font[] = [
-  { name: "Inter", data: await font("inter", "inter-latin-600-normal.woff"), weight: 600, style: "normal" },
-  { name: "Inter", data: await font("inter", "inter-latin-400-normal.woff"), weight: 400, style: "normal" },
-  { name: "JetBrains Mono", data: await font("jetbrains-mono", "jetbrains-mono-latin-400-normal.woff"), weight: 400, style: "normal" },
+  { name: "Instrument Sans", data: await font("instrument-sans", "instrument-sans-latin-400-normal.woff"), weight: 400, style: "normal" },
+  { name: "JetBrains Mono", data: await font("jetbrains-mono", "jetbrains-mono-latin-700-normal.woff"), weight: 700, style: "normal" },
   // CJK glyphs: satori falls back through these per character
   ...(await Promise.all(
     cjkSlices.map(async (f, i): Promise<Font> => ({
       name: `Noto Sans SC ${i}`,
       data: await readFile(join(cjkDir, f)),
-      weight: 600,
+      weight: 400,
       style: "normal",
     })),
   )),
 ];
 
 // Each slice has its own family name so satori can fall back through them glyph by glyph
-const FAMILY = ["Inter", ...cjkSlices.map((_, i) => `Noto Sans SC ${i}`)].map((f) => `'${f}'`).join(", ");
+const FAMILY = ["Instrument Sans", ...cjkSlices.map((_, i) => `Noto Sans SC ${i}`)].map((f) => `'${f}'`).join(", ");
 
 type Node = { type: string; props: Record<string, unknown> };
 const h = (type: string, style: Record<string, unknown>, children?: unknown): Node => ({
@@ -70,47 +69,49 @@ function card(opts: { title: string; description?: string; tags?: string[]; meta
       width: "100%",
       height: "100%",
       flexDirection: "column",
-      justifyContent: "space-between",
-      background: C.bg,
-      padding: "64px 72px",
+      padding: "56px 72px",
+      gap: 56,
       fontFamily: FAMILY,
       boxSizing: "border-box",
       color: C.text,
-      borderTop: `12px solid ${C.accent}`,
     },
     [
-      h("div", { alignItems: "center", gap: 14, fontFamily: "JetBrains Mono", fontSize: 28, color: C.muted }, [
-        h("div", { width: 14, height: 14, borderRadius: 7, background: C.accent }),
-        h("div", {}, "arldka.cloud"),
+      h("div", { alignItems: "center", justifyContent: "space-between", fontSize: 28, color: C.muted }, [
+        h("div", { fontFamily: "JetBrains Mono", fontWeight: 700, color: C.text }, "arldka"),
+        h("div", {}, meta),
       ]),
-      h("div", { flexDirection: "column", gap: 28 }, [
-        h("div", { fontSize: titleSize, fontWeight: 600, maxWidth: 1056, flexWrap: "wrap", lineHeight: 1.12, letterSpacing: -1.5 }, title),
+      h("div", { flexDirection: "column", gap: 24 }, [
+        h("div", { fontSize: titleSize, maxWidth: 1056, flexWrap: "wrap", lineHeight: 1.12, letterSpacing: -2 }, title),
         description
-          ? h(
-              "div",
-              { fontSize: 30, fontWeight: 400, lineHeight: 1.4, color: C.muted, maxWidth: 980 },
-              clip(description),
-            )
+          ? h("div", { fontSize: 30, lineHeight: 1.4, color: C.muted, maxWidth: 980 }, clip(description))
           : h("div", {}),
-      ]),
-      h("div", { alignItems: "center", justifyContent: "space-between" }, [
-        h(
-          "div",
-          { gap: 12 },
-          tags
-            .slice(0, 5)
-            .map((t) =>
-              h("div", { fontFamily: "JetBrains Mono", fontSize: 24, color: C.accent, background: C.accentBg, padding: "6px 16px", borderRadius: 8 }, t),
-            ),
-        ),
-        h("div", { fontSize: 26, color: C.muted }, meta),
+        tags.length ? h("div", { fontSize: 24, color: C.muted }, tags.slice(0, 5).join(", ")) : h("div", {}),
       ]),
     ],
   );
 }
 
+/** The still ink ranges and sun from the site, along the bottom of the card. */
+function landscape(): string {
+  const scale = 0.5;
+  const layers = ranges.map(({ d, opacity }, i) => {
+    const copies = [0, PERIOD, PERIOD * 2]
+      .map((x) => `<g transform="translate(${x} 0)"><path d="${d}" fill="${C.bg}"/><path d="${d}" fill="url(#ink${i})"/></g>`)
+      .join("");
+    return `<linearGradient id="ink${i}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${C.text}" stop-opacity="${opacity}"/>
+      <stop offset="0.62" stop-color="${C.text}" stop-opacity="${opacity * 0.28}"/>
+      <stop offset="0.9" stop-color="${C.text}" stop-opacity="0"/>
+    </linearGradient>
+    <g transform="translate(0 ${630 - HEIGHT * scale}) scale(${scale})">${copies}</g>`;
+  });
+  return `<circle cx="1040" cy="450" r="34" fill="${C.accent}"/>${layers.join("")}`;
+}
+
 async function png(node: Node): Promise<Buffer> {
-  const svg = await satori(node as never, { width: 1200, height: 630, fonts });
+  const text = await satori(node as never, { width: 1200, height: 630, fonts });
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
+    <rect width="1200" height="630" fill="${C.bg}"/>${landscape()}${text}</svg>`;
   return Buffer.from(new Resvg(svg, { fitTo: { mode: "width", value: 1200 } }).render().asPng());
 }
 
@@ -123,7 +124,8 @@ async function mtime(path: string) {
 }
 
 async function write(out: string, source: string | null, node: () => Node): Promise<"rendered" | "skipped"> {
-  // Re-render when the post (or this script) is newer than the image
+  // Re-render when the post (or this script) is newer than the image.
+  // After changing the landscape shapes, use --force.
   const newest = Math.max(source ? await mtime(source) : 0, await mtime(fileURLToPath(import.meta.url)));
   if (!force && (await mtime(out)) > newest) return "skipped";
   await mkdir(dirname(out), { recursive: true });
