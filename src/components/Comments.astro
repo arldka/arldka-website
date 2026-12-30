@@ -29,7 +29,12 @@ const enabled = Boolean(giscus.repoId && giscus.categoryId);
   const container = document.getElementById("giscus-container");
   if (container) {
     const d = container.dataset;
-    const theme = () => (document.documentElement.dataset.theme === "dark" ? "dark" : "light");
+    // Our own themes must be fetched over HTTPS from a public host; in local dev use the built-in ones
+    const local = location.protocol !== "https:";
+    const theme = () => {
+      const name = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+      return local ? name : `${location.origin}/giscus/${name}.css`;
+    };
 
     const s = document.createElement("script");
     s.src = "https://giscus.app/client.js";

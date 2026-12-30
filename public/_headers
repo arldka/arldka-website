@@ -12,3 +12,7 @@
 
 /favicon.svg
   Cache-Control: public, max-age=86400
+
+# The giscus iframe fetches our comment themes cross-origin
+/giscus/*
+  Access-Control-Allow-Origin: https://giscus.app

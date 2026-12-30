@@ -1,0 +1,31 @@
+/* Giscus theme for arldka.cloud: the built-in dark theme in the site's colours
+   (src/styles/global.css). Loaded by the giscus iframe, hence the CORS header in _headers. */
+@import url("https://giscus.app/themes/dark.css");
+
+main {
+  --color-canvas-default: #121210;
+  --color-canvas-overlay: #121210;
+  --color-canvas-inset: #1e1e1c;
+  --color-canvas-subtle: #1e1e1c;
+  --color-border-default: #35352f;
+  --color-border-muted: #35352f;
+  --color-fg-default: #e8e6df;
+  --color-fg-muted: #8a8a82;
+  --color-fg-subtle: #8a8a82;
+  --color-accent-fg: #e8e6df;
+  --color-accent-emphasis: #f59e0b;
+  --color-btn-text: #e8e6df;
+  --color-btn-bg: #1e1e1c;
+  --color-btn-border: #35352f;
+  --color-btn-hover-bg: #121210;
+  --color-btn-hover-border: #8a8a82;
+  --color-btn-primary-text: #121210;
+  --color-btn-primary-bg: #e8e6df;
+  --color-btn-primary-border: #e8e6df;
+  --color-btn-primary-hover-bg: #8a8a82;
+  --color-btn-primary-hover-border: #8a8a82;
+  --color-btn-primary-selected-bg: #8a8a82;
+  --color-btn-primary-disabled-text: #8a8a82;
+  --color-btn-primary-disabled-bg: #1e1e1c;
+  --color-btn-primary-disabled-border: #35352f;
+}
