@@ -19,6 +19,8 @@ interface Props {
   modifiedTime?: Date;
   /** Open Graph image path (under /public). Defaults to the site card. */
   image?: string;
+  /** Load the Chinese webfont on a page that is not zh-CN (the bilingual 404). */
+  cjk?: boolean;
 }
 
 const {
@@ -31,6 +33,7 @@ const {
   publishedTime,
   modifiedTime,
   image = "/og/default.png",
+  cjk = false,
 } = Astro.props;
 const lang = (Astro.currentLocale ?? "en") as Lang;
 const altLang = getAlternateLang(lang);
@@ -75,8 +78,11 @@ const switchHref = getRelativeLocaleUrl(altLang, translations.includes(altLang) 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title={`arldka (${lang})`} href={`/${lang}/rss.xml`} />
     <title>{fullTitle}</title>
-    <Font cssVariable="--font-inter" preload />
+    <Font cssVariable="--font-instrument" preload />
     <Font cssVariable="--font-jetbrains" />
+    {/* Inlines ~100 @font-face rules, so only where there is Chinese text to set */}
+    {(lang === "zh-CN" || cjk) && <Font cssVariable="--font-noto-sc" />}
+    <slot name="head" />
     <script is:inline>
       try {
         if (localStorage.getItem("theme") === "dark") document.documentElement.dataset.theme = "dark";
