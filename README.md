@@ -11,7 +11,8 @@ It's a fully static, bilingual (English / 简体中文) site built with Astro an
 - **Blog**: MDX content collections, one folder per locale
 - **Data-driven pages**: my projects, experience and certifications live in `src/data/`
 - **Light / dark theme** toggle
-- **Self-hosted fonts**: Inter and JetBrains Mono through Astro's Fonts API (Fontsource)
+- **Ink landscape**: a river scene in CSS and SVG on the homepage and 404, a still one on the other pages; it can be paused and respects reduced motion
+- **Self-hosted fonts** through Astro's Fonts API: Instrument Sans and JetBrains Mono (Fontsource), Noto Sans SC and a subset of Noto Serif SC (Google, downloaded at build time)
 - **Sitemap** with i18n alternates
 
 ## Tech stack
@@ -29,15 +30,17 @@ It's a fully static, bilingual (English / 简体中文) site built with Astro an
 
 ```
 src/
-├── components/     Nav, Footer, ThemeToggle
+├── components/     Nav, Footer, ThemeToggle, …; landscape/ holds the scenes
 ├── content/blog/   en/ and zh-CN/ MDX posts
 ├── data/           projects.ts, experience.ts, certifications.ts
 ├── i18n/ui.ts      Locales and translation strings
+├── integrations/   Build step that moves the Chinese font CSS out of the HTML
 ├── layouts/        Layout.astro
-├── lib/blog.ts     Blog helpers
+├── lib/            Blog helpers, inscription, mountain shapes
 ├── pages/
 │   ├── index.astro         Redirect to /en/
 │   └── [lang]/             Home, about, projects, blog
+├── scripts/        Theme and motion controls
 └── styles/global.css
 ```
 
@@ -60,6 +63,8 @@ bun run dev        # http://localhost:4321
 | `bun run preview`      | Preview the built site with Astro       |
 | `bun run preview:cf`   | Build and preview with Wrangler         |
 | `bun run deploy`       | Build and deploy with `wrangler deploy` |
+| `bun run diagrams`     | Render diagram sources (uses kroki.io)  |
+| `bun run og`           | Render social share images              |
 
 ## Adding content
 
