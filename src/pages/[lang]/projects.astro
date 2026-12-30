@@ -32,7 +32,7 @@ const groups = [
           {title}
         </h2>
         {items.map((p) => (
-          <ProjectEntry name={p.name} description={p.description[lang]} tags={p.tags} source={p.source} site={p.site} compact={!current} />
+          <ProjectEntry name={p.name} description={p.description[lang]} tags={p.tags} source={p.source} site={p.site} wip={"wip" in p && p.wip} compact={!current} />
         ))}
       </section>
     ))}

@@ -104,7 +104,8 @@ const COLOURS: Record<string, string[]> = {
 };
 const TOKEN_OF = new Map(Object.entries(COLOURS).flatMap(([token, list]) => list.map((c) => [c, token])));
 
-const escape = (s: string) => s.replace(/[()]/g, "\\$&");
+// Mermaid writes rgb()/hsl() with spaces, D2 without: match both
+const escape = (s: string) => s.replace(/[()]/g, "\\$&").replace(/,/g, ",\\s*");
 const codes = [...TOKEN_OF.keys()].filter((c) => c !== "white" && c !== "black");
 // Hex/rgb/hsl anywhere; the words white and black only as a paint value.
 // The lookbehind skips colours already wrapped, so re-running changes nothing.
@@ -112,6 +113,11 @@ const PAINT = new RegExp(
   `(?<!var\\(--dg-[a-z-]+, )(?:(?:${codes.map(escape).join("|")})(?![0-9a-f])|(?<=(?:fill|stroke|color)(?::|=")\\s*)(?:white|black)\\b)`,
   "gi",
 );
+const tokenFor = (colour: string) => TOKEN_OF.get(colour.toLowerCase().replace(/\s/g, ""));
+const recolour = (css: string) => css.replace(PAINT, (c) => `var(--dg-${tokenFor(c)}, ${c})`);
+
+const STYLE_OR_TAG = /<style\b[\s\S]*?<\/style>|<(?:[^<>"']|"[^"]*"|'[^']*')+>/g;
+const PAINT_ATTRIBUTE = /(?<=\s)(?:style|fill|stroke|color|stop-color)="[^"]*"/g;
 
 function retheme(svg: string): string {
   // Masks use white and black to mean visible and hidden: leave them alone
@@ -120,7 +126,10 @@ function retheme(svg: string): string {
     .map((part) =>
       part.startsWith("<mask")
         ? part
-        : part.replace(PAINT, (c) => `var(--dg-${TOKEN_OF.get(c.toLowerCase())}, ${c})`),
+        : // Only style sheets and paint attributes: a label such as "fixes #999" stays as written
+          part.replace(STYLE_OR_TAG, (chunk) =>
+            chunk.startsWith("<style") ? recolour(chunk) : chunk.replace(PAINT_ATTRIBUTE, recolour),
+          ),
     )
     .join("");
 }
