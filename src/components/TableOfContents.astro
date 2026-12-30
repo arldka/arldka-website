@@ -9,10 +9,9 @@ const { headings, title } = Astro.props;
 
 <table-of-contents>
   <aside class="toc" aria-label={title}>
-    <p class="toc-title">{title}</p>
     <ol class="toc-list" role="list">
       {headings.map((h) => (
-        <li><a href={`#${h.slug}`} data-toc={h.slug}>{h.text}</a></li>
+        <li><a href={`#${h.slug}`} class="quiet" data-toc={h.slug}>{h.text}</a></li>
       ))}
     </ol>
   </aside>
@@ -63,62 +62,40 @@ const { headings, title } = Astro.props;
      gives the sticky child room to travel along the whole article. */
   table-of-contents {
     display: block;
+    grid-column: 1;
+    grid-row: 2;
     align-self: stretch;
   }
 
   .toc {
     position: sticky;
-    top: calc(var(--header-h) + var(--space-8));
-    font-size: 0.8125rem;
-    line-height: 1.4;
+    top: var(--space-8);
+    max-height: calc(100vh - var(--space-16));
+    overflow-y: auto;
+    padding: var(--space-1);
+    font-size: 0.9375rem;
+    line-height: 1.45;
   }
 
-  .toc-title {
-    font-family: var(--font-mono);
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: var(--color-text-muted);
-    margin-bottom: var(--space-3);
-  }
+  .toc-list { list-style: none; display: flex; flex-direction: column; gap: var(--space-3); }
 
-  .toc-list {
-    list-style: none;
-    border-left: 1px solid var(--color-border);
-  }
+  li { display: flex; align-items: baseline; gap: 10px; }
 
-  .toc-list a {
-    position: relative;
-    display: block;
-    padding: var(--space-2) 0 var(--space-2) var(--space-4);
-    color: var(--color-text-muted);
-    text-decoration: none;
-    transition: color 0.15s;
-  }
-
-  .toc-list a::before {
+  li:has([aria-current="true"])::before {
     content: "";
-    position: absolute;
-    left: -4px;
-    top: 50%;
+    flex: none;
     width: 7px;
     height: 7px;
-    margin-top: -3.5px;
     border-radius: 50%;
-    background: var(--color-bg);
-    border: 1px solid var(--color-border);
-    transition: background 0.15s, border-color 0.15s;
-  }
-
-  .toc-list a:hover,
-  .toc-list a[aria-current="true"] { color: var(--color-text); }
-
-  .toc-list a[aria-current="true"]::before {
     background: var(--color-accent);
-    border-color: var(--color-accent);
   }
 
-  @media (max-width: 1000px) {
+  a { color: var(--color-text-muted); }
+  a:hover, a[aria-current="true"] { color: var(--color-text); }
+  /* The dot marks the current section, so no underline for it */
+  a.quiet[aria-current]:not(:hover) { text-decoration-color: transparent; }
+
+  @media (max-width: 900px) {
     table-of-contents { display: none; }
   }
 </style>

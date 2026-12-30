@@ -2,7 +2,7 @@
 import Layout from "@/layouts/Layout.astro";
 import TableOfContents from "@/components/TableOfContents.astro";
 import Comments from "@/components/Comments.astro";
-import { useTranslations, formatDate, languages, type Lang } from "@/i18n/ui";
+import { useTranslations, formatDate, joinList, languages, type Lang } from "@/i18n/ui";
 import { getCollection, render } from "astro:content";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { splitId, readingTime } from "@/lib/blog";
@@ -45,32 +45,26 @@ const englishHref =
   translations={translations}
   switchFallback="blog"
 >
-  <div class="container page-post">
-    <nav class="breadcrumb">
-      <a href={getRelativeLocaleUrl(lang, "blog", { normalizeLocale: false })}>{t("blog.backToList")}</a>
-    </nav>
-
-    <div class="post-layout">
-    <article class="post">
-      <header class="post-header">
-        <h1>{post.data.title}</h1>
-        <p class="post-lead">{post.data.description}</p>
-        <div class="post-meta">
-          <time datetime={pubDate.toISOString()} class="tag">
-            {formatDate(pubDate, lang, "long")}
+  <div class="container post">
+    <header class="post-header">
+      <a class="back muted" href={getRelativeLocaleUrl(lang, "blog", { normalizeLocale: false })}>{t("blog.backToList")}</a>
+      <h1>{post.data.title}</h1>
+      <p class="post-lead muted">{post.data.description}</p>
+      <p class="post-meta muted">
+        <time datetime={pubDate.toISOString()}>{formatDate(pubDate, lang, "long")}</time>
+        {updatedDate && (
+          <time datetime={updatedDate.toISOString()}>
+            {t("blog.updated")} {formatDate(updatedDate, lang, "long")}
           </time>
-          {updatedDate && (
-            <time datetime={updatedDate.toISOString()} class="tag">
-              {t("blog.updated")} {formatDate(updatedDate, lang, "long")}
-            </time>
-          )}
-          <span class="tag">{t("blog.readingTime").replace("{n}", String(readingTime(post)))}</span>
-          <ul class="post-tags" role="list">
-            {post.data.tags.map((tag) => <li><span class="tag">{tag}</span></li>)}
-          </ul>
-        </div>
-      </header>
+        )}
+        <span>{t("blog.readingTime").replace("{n}", String(readingTime(post)))}</span>
+        {post.data.tags.length > 0 && <span>{joinList(post.data.tags, lang)}</span>}
+      </p>
+    </header>
 
+    {toc.length > 1 && <TableOfContents headings={toc} title={t("blog.toc")} />}
+
+    <article>
       {post.data.aiTranslated && (
         <aside class="ai-notice" role="note">
           <p>{t("blog.aiNotice")}</p>
@@ -83,9 +77,6 @@ const englishHref =
       </div>
       <Comments lang={lang} title={t("blog.comments")} />
     </article>
-
-    {toc.length > 1 && <TableOfContents headings={toc} title={t("blog.toc")} />}
-    </div>
   </div>
 </Layout>
 
@@ -123,156 +114,103 @@ const englishHref =
 </script>
 
 <style>
-  .page-post {
-    padding-top: var(--space-8);
-    padding-bottom: var(--space-16);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-8);
-  }
-
-  .breadcrumb a {
-    font-size: 0.875rem;
-    color: var(--color-text-muted);
-    text-decoration: none;
-  }
-
-  .breadcrumb a:hover { color: var(--color-text); }
-
-  .post-layout {
+  .post {
     display: grid;
-    grid-template-columns: minmax(0, var(--max-w-prose)) 13rem;
-    gap: var(--space-16);
+    grid-template-columns: 200px minmax(0, var(--max-w-prose));
+    justify-content: center;
     align-items: start;
+    gap: 56px;
+    padding-top: clamp(28px, 5vw, 64px);
+    padding-bottom: 120px;
   }
 
-  .post-header {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    padding-bottom: var(--space-8);
-    margin-bottom: var(--space-12);
-    border-bottom: 1px solid var(--color-border);
-  }
+  .post-header { grid-column: 2; display: flex; flex-direction: column; gap: 22px; }
+  article { grid-column: 2; min-width: 0; }
 
-  .post-header h1 {
-    font-size: 1.75rem;
-    font-weight: 600;
-    line-height: 1.25;
-    letter-spacing: -0.015em;
-  }
+  .back { align-self: flex-start; }
 
-  .post-lead {
-    font-size: 1rem;
-    line-height: 1.6;
-    color: var(--color-text-muted);
-  }
+  h1 { font-size: clamp(2.25rem, 4.4vw, 3.5rem); line-height: 1.1; text-wrap: balance; }
+  h1:lang(zh-CN) { font-size: clamp(1.875rem, 3.4vw, 2.75rem); line-height: 1.3; }
+
+  .post-lead { font-size: clamp(1.1875rem, 1.7vw, 1.3125rem); line-height: 1.55; text-wrap: pretty; }
+
+  .post-meta { display: flex; flex-wrap: wrap; column-gap: var(--space-5); max-width: none; }
 
   .ai-notice {
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
-    margin-bottom: var(--space-8);
-    padding: var(--space-3) var(--space-4);
-    border: 1px solid var(--color-border);
-    border-left: 3px solid var(--color-accent);
-    border-radius: 0 var(--radius-md) var(--radius-md) 0;
-    background: var(--color-accent-bg);
-    font-size: 0.9375rem;
-    line-height: 1.6;
+    margin-bottom: 22px;
+    padding: 18px 22px;
+    background: var(--color-bg-alt);
+    border-radius: var(--radius-md);
+    font-size: 1rem;
+    line-height: 1.7;
   }
 
-  .ai-notice a {
-    align-self: flex-start;
-    color: var(--color-link);
-    font-weight: 600;
-  }
-
-  .post-meta {
-    display: flex;
-    align-items: center;
-    gap: var(--space-3);
-    flex-wrap: wrap;
-    margin-top: var(--space-2);
-  }
-
-  .post-tags { list-style: none; display: flex; gap: var(--space-2); flex-wrap: wrap; }
+  .ai-notice a { align-self: flex-start; }
 
   .post-content {
     display: flex;
     flex-direction: column;
-    gap: var(--space-5);
-    max-width: var(--max-w-prose);
-    font-size: 1.0625rem;
-    line-height: 1.75;
+    gap: 22px;
+    font-size: 1.125rem;
+    line-height: 1.7;
     overflow-wrap: break-word; /* long paths and inline code never push the page sideways */
   }
 
+  .post-content:lang(zh-CN) { line-height: 1.85; }
+
   .post-content :global(h2) {
-    margin-top: var(--space-12);
-    font-size: 1.375rem;
-    letter-spacing: -0.01em;
+    margin-top: 44px;
+    font-size: 1.75rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
   }
+  .post-content :global(h2:lang(zh-CN)) { letter-spacing: 0; }
   .post-content :global(h2:first-child) { margin-top: 0; }
-  .post-content :global(h3) { margin-top: var(--space-6); font-size: 1.2rem; }
-  .post-content :global(h2), .post-content :global(h3) { scroll-margin-top: calc(var(--header-h) + var(--space-6)); }
+  .post-content :global(h3) { margin-top: var(--space-2); font-size: 1.3125rem; font-weight: 500; }
+  .post-content :global(h2), .post-content :global(h3) { scroll-margin-top: var(--space-6); }
 
   .post-content :global(strong) { font-weight: 600; }
-  .post-content :global(ul), .post-content :global(ol) { padding-left: var(--space-6); }
-  .post-content :global(li) { margin-bottom: var(--space-2); padding-left: var(--space-1); }
-  .post-content :global(li::marker) { color: var(--color-accent); }
+  .post-content :global(ul), .post-content :global(ol) {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding-left: 1.1em;
+  }
 
   .post-content :global(blockquote) {
-    border-left: 3px solid var(--color-accent);
-    background: var(--color-accent-bg);
-    padding: var(--space-3) var(--space-4);
-    border-radius: 0 var(--radius-md) var(--radius-md) 0;
-    color: var(--color-text);
-    font-style: italic;
+    border-left: 2px solid var(--color-border);
+    padding-left: var(--space-5);
+    color: var(--color-text-muted);
   }
 
-  .post-content :global(a) {
-    color: var(--color-link);
-    text-decoration-thickness: 1px;
-  }
-
-  .post-content :global(pre) {
-    font-size: 0.85rem;
-    line-height: 1.6;
-    padding: var(--space-5);
-  }
+  .post-content :global(a) { text-decoration-color: var(--color-accent); }
+  .post-content :global(a:hover) { text-decoration-thickness: 2px; }
 
   .post-content :global(table) {
     width: 100%;
-    border-collapse: separate;
-    border-spacing: 0;
-    font-size: 0.95rem;
+    border-collapse: collapse;
+    font-size: 1rem;
     line-height: 1.5;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    overflow: hidden;
   }
   .post-content :global(th),
   .post-content :global(td) {
     text-align: left;
+    vertical-align: top;
     overflow-wrap: anywhere;
-    padding: var(--space-3) var(--space-4);
+    padding: 14px var(--space-5) 14px 0;
     border-bottom: 1px solid var(--color-border);
   }
-  .post-content :global(th) {
-    background: var(--color-bg-alt);
-    font-size: 0.8rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--color-text-muted);
-  }
+  .post-content :global(th) { font-weight: 500; color: var(--color-text-muted); }
   .post-content :global(tbody tr:last-child td) { border-bottom: none; }
 
-  .post-content :global(hr) { margin: var(--space-8) 0; }
+  .post-content :global(hr) { margin: var(--space-4) 0; }
 
-  @media (max-width: 1000px) {
-    .post-layout { grid-template-columns: minmax(0, 1fr); }
+  @media (max-width: 900px) {
+    .post { grid-template-columns: minmax(0, 1fr); }
+    .post-header, article { grid-column: 1; }
   }
 
   .post-content :global(.code-block) { position: relative; }
@@ -281,8 +219,9 @@ const englishHref =
     position: absolute;
     top: var(--space-2);
     right: var(--space-2);
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
+    font: inherit;
+    font-size: 0.8125rem;
+    line-height: 1.4;
     color: var(--color-text-muted);
     background: var(--color-bg);
     border: 1px solid var(--color-border);
@@ -296,7 +235,7 @@ const englishHref =
   .post-content :global(.code-block:hover .copy-btn),
   .post-content :global(.copy-btn:focus-visible) { opacity: 1; }
 
-  .post-content :global(.copy-btn:hover) { color: var(--color-accent); }
+  .post-content :global(.copy-btn:hover) { color: var(--color-text); }
 
   @media (hover: none) {
     .post-content :global(.copy-btn) { opacity: 1; }

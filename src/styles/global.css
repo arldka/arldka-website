@@ -7,9 +7,6 @@
   --color-text:      #1a1a18;
   --color-text-muted:#6b6b65;
   --color-accent:    #d97706;
-  --color-accent-bg: #fef3c7;
-  --color-link:      #1d4ed8;
-  --color-link-hover:#1e40af;
 
   /* --font-* are injected by <Font /> (Astro Fonts API). Noto Sans SC is only
      loaded on Chinese pages; elsewhere the system CJK faces cover the few characters. */
@@ -35,12 +32,6 @@
   --max-w-site:  1120px;
   --max-w-page:  760px;
   --gutter:      clamp(20px, 5vw, 64px);
-  --header-h:    3.5rem; /* sticky site header */
-}
-
-/* Phones: the header stacks into two rows (logo + actions, then links) */
-@media (max-width: 640px) {
-  :root { --header-h: 5.75rem; }
 }
 
 /* Dark theme */
@@ -52,9 +43,6 @@
   --color-text:      #e8e6df;
   --color-text-muted:#8a8a82;
   --color-accent:    #f59e0b;
-  --color-accent-bg: #292218;
-  --color-link:      #60a5fa;
-  --color-link-hover:#93c5fd;
 }
 
 *, *::before, *::after {
@@ -154,27 +142,34 @@ p { max-width: var(--max-w-prose); }
 
 code {
   font-family: var(--font-mono);
-  font-size: 0.875em;
+  font-size: 0.86em;
   background: var(--color-bg-alt);
-  border: 1px solid var(--color-border);
-  padding: 0.1em 0.35em;
+  padding: 0.15em 0.35em;
   border-radius: var(--radius-sm);
 }
 
 pre {
   font-family: var(--font-mono);
   font-size: 0.875rem;
+  line-height: 1.65;
   background: var(--color-bg-alt);
-  border: 1px solid var(--color-border);
-  padding: var(--space-4);
+  padding: 22px var(--space-6);
   border-radius: var(--radius-md);
   overflow-x: auto;
 }
 
 pre code {
+  font-size: inherit;
   background: none;
-  border: none;
   padding: 0;
+}
+
+/* Shiki writes the light colours inline and the dark ones as variables */
+.astro-code { background-color: var(--color-bg-alt) !important; }
+
+[data-theme="dark"] .astro-code,
+[data-theme="dark"] .astro-code span {
+  color: var(--shiki-dark) !important;
 }
 
 hr {
