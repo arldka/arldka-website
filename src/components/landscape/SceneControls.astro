@@ -1,6 +1,6 @@
 ---
-// "Let the sun set" and "Pause motion". Both labels are in the HTML and CSS shows
-// the one that applies, so they are right from the first paint.
+// "Let the sun set". Both labels are in the HTML and CSS shows the one that
+// applies, so it is right from the first paint.
 import { useTranslations, type Lang } from "@/i18n/ui";
 
 const t = useTranslations((Astro.currentLocale ?? "en") as Lang);
@@ -10,10 +10,6 @@ const t = useTranslations((Astro.currentLocale ?? "en") as Lang);
   <button type="button" data-theme-toggle>
     <span class="when-light">{t("scene.sunset")}</span>
     <span class="when-dark">{t("scene.sunrise")}</span>
-  </button>
-  <button type="button" data-motion-toggle>
-    <span class="when-playing">{t("scene.pause")}</span>
-    <span class="when-paused">{t("scene.play")}</span>
   </button>
 </div>
 
@@ -29,7 +25,6 @@ const t = useTranslations((Astro.currentLocale ?? "en") as Lang);
     right: 0;
     bottom: 4px;
     display: flex;
-    gap: 28px;
     z-index: 1;
   }
 
@@ -47,18 +42,11 @@ const t = useTranslations((Astro.currentLocale ?? "en") as Lang);
   button:hover { color: var(--color-text); }
 
   :global(:root:not([data-theme="dark"])) .when-dark,
-  :global([data-theme="dark"]) .when-light,
-  :global(:root:not([data-motion="paused"])) .when-paused,
-  :global([data-motion="paused"]) .when-playing {
+  :global([data-theme="dark"]) .when-light {
     display: none;
   }
 
-  /* Nothing moves, so there is nothing to pause */
-  @media (prefers-reduced-motion: reduce) {
-    [data-motion-toggle] { display: none; }
-  }
-
-  /* The buttons need JavaScript */
+  /* The button needs JavaScript */
   @media (scripting: none) {
     .controls { display: none; }
   }

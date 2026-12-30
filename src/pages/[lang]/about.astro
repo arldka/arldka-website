@@ -44,7 +44,7 @@ const t = useTranslations(lang);
       <ul role="list">
         {certifications.map((cert) => (
           <li class:list={{ muted: !cert.active }}>
-            {cert.name[lang]}{!cert.active && ` ${t("about.inactive")}`}
+            {cert.name[lang]}{!cert.active && t("about.inactive")}
           </li>
         ))}
       </ul>

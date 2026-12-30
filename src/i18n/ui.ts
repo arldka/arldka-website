@@ -29,7 +29,7 @@ export const ui = {
     "about.heading": "About",
     "about.experienceHeading": "Experience",
     "about.certsHeading": "Certifications",
-    "about.inactive": "(inactive)",
+    "about.inactive": " (inactive)",
     "about.bio": "I'm Arthur Laurent, a Platform Engineer based in Paris, France. I work with Kubernetes, GCP, and AWS to build reliable, scalable infrastructure. I'm passionate about automation, open-source tooling, and running things at home before running them in production.",
 
     "projects.heading": "Projects",
@@ -54,8 +54,6 @@ export const ui = {
 
     "scene.sunset": "Let the sun set",
     "scene.sunrise": "Let the sun rise",
-    "scene.pause": "Pause motion",
-    "scene.play": "Play motion",
 
     "a11y.mainNav": "Main navigation",
     "a11y.links": "Contact and profiles",
@@ -97,7 +95,7 @@ export const ui = {
     "about.bio": "我是 Arthur Laurent，一名常驻法国巴黎的平台工程师。我使用 Kubernetes、GCP 和 AWS 构建可靠、可扩展的基础设施。我热衷于自动化和开源工具，也习惯先在家里的实验室跑通，再上生产环境。",
 
     "projects.heading": "项目",
-    "projects.contributedHeading": "贡献项目",
+    "projects.contributedHeading": "参与贡献",
     "projects.viewSource": "源代码",
     "projects.visitSite": "访问",
     "projects.status.active": "活跃",
@@ -116,10 +114,8 @@ export const ui = {
     "blog.aiNotice": "本文由 AI 翻译。以我目前的中文水平，还无法准确翻译这篇文章。如果某些部分读起来不够清楚，建议阅读英文原文。",
     "blog.aiNoticeLink": "阅读英文原文",
 
-    "scene.sunset": "日落",
-    "scene.sunrise": "日出",
-    "scene.pause": "暂停动画",
-    "scene.play": "播放动画",
+    "scene.sunset": "让太阳落山",
+    "scene.sunrise": "让太阳升起",
 
     "a11y.mainNav": "主导航",
     "a11y.links": "联系方式与个人主页",

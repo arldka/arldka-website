@@ -84,14 +84,11 @@ const switchHref = getRelativeLocaleUrl(altLang, translations.includes(altLang) 
     {(lang === "zh-CN" || cjk) && <Font cssVariable="--font-noto-sc" />}
     <slot name="head" />
     <script is:inline>
-      // Before first paint: saved theme, saved pause, and the clock the scene runs on
+      // Before first paint: saved theme, and the clock the scene runs on
       try {
         const root = document.documentElement;
         if (localStorage.getItem("theme") === "dark") root.dataset.theme = "dark";
-        const paused = Number(localStorage.getItem("motion-paused"));
-        if (paused) root.dataset.motion = "paused";
-        const elapsed = (paused || Date.now()) - Number(localStorage.getItem("motion-skew"));
-        root.style.setProperty("--clock", `${-((elapsed / 1000) % 1000000)}s`);
+        root.style.setProperty("--clock", `${-((Date.now() / 1000) % 1000000)}s`);
       } catch (_) {}
     </script>
   </head>

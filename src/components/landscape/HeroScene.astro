@@ -1,10 +1,10 @@
 ---
 // The living landscape behind the homepage and 404 heroes: drifting ranges, the
 // boat, and a sun that sets for a moon when the theme goes dark. Renders the scene,
-// the page's own content (slot) and the controls into the layout's `.hero` box.
+// the page's own content (slot) and the sunset button into the layout's `.hero` box.
 import Mountains from "@/components/landscape/Mountains.astro";
 import Boat from "@/components/landscape/Boat.astro";
-import MotionControls from "@/components/landscape/MotionControls.astro";
+import SceneControls from "@/components/landscape/SceneControls.astro";
 
 const stars = [
   [33, 250], [41, 150], [47, 330], [56, 120], [62, 270], [70, 190], [24, 340],
@@ -40,7 +40,7 @@ const glints = [
   <slot />
 </div>
 
-<MotionControls />
+<SceneControls />
 
 <style>
   .scene {
