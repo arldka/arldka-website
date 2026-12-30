@@ -163,9 +163,8 @@ const t = useTranslations((Astro.currentLocale ?? "en") as Lang);
     font: inherit;
     color: inherit;
     cursor: zoom-in;
-    /* Diagrams are rendered on a light canvas, so keep it light in dark mode too. */
-    background: #fafaf8;
-    border: 1px solid var(--color-text-muted);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
     transition: border-color 0.15s;
   }
@@ -189,13 +188,13 @@ const t = useTranslations((Astro.currentLocale ?? "en") as Lang);
     font-family: var(--font-mono);
     font-size: 0.7rem;
     line-height: 1.6;
-    color: #6b6b65;
-    background: #fafaf8;
+    color: var(--color-text-muted);
+    background: var(--color-bg);
     border-radius: var(--radius-sm);
   }
 
   .frame:hover .hint,
-  .frame:focus-visible .hint { color: var(--color-accent); }
+  .frame:focus-visible .hint { color: var(--color-text); }
 
   /* Fullscreen view */
   .viewer {
@@ -205,8 +204,8 @@ const t = useTranslations((Astro.currentLocale ?? "en") as Lang);
     max-width: none;
     max-height: none;
     padding: 0;
-    color: #1a1a18;
-    background: #fafaf8;
+    color: var(--color-text);
+    background: var(--color-bg);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
   }
@@ -252,14 +251,14 @@ const t = useTranslations((Astro.currentLocale ?? "en") as Lang);
     font: inherit;
     font-size: 1rem;
     line-height: 1;
-    color: #6b6b65;
-    background: #ffffff;
-    border: 1px solid #e2e0d8;
+    color: var(--color-text-muted);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
     border-radius: var(--radius-sm);
     cursor: pointer;
   }
 
-  .toolbar button:hover { color: var(--color-accent); border-color: var(--color-accent); }
+  .toolbar button:hover { color: var(--color-text); border-color: var(--color-accent); }
 
   .toolbar .zoom-label {
     min-width: 3.5rem;
