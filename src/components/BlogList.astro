@@ -1,0 +1,62 @@
+---
+// The blog list: tag filter bar, then the posts. Used unfiltered and per tag.
+import TagChips from "@/components/TagChips.astro";
+import { useTranslations, formatDate, type Lang } from "@/i18n/ui";
+import { countTags, splitId, readingTime, type Post } from "@/lib/blog";
+import { getRelativeLocaleUrl } from "astro:i18n";
+
+interface Props {
+  /** All published posts of the current locale, newest first. */
+  posts: Post[];
+  /** Only show posts with this tag. */
+  tag?: string;
+}
+
+const { posts, tag } = Astro.props;
+const lang = (Astro.currentLocale ?? "en") as Lang;
+const t = useTranslations(lang);
+const counts = countTags(posts);
+const shown = tag ? posts.filter((post) => post.data.tags.includes(tag)) : posts;
+---
+
+<div class="page">
+  <div class="intro">
+    <h1>{t("blog.heading")}</h1>
+    {counts.size > 0 && (
+      <nav aria-label={t("blog.filterByTag")}>
+        <TagChips tags={[...counts.keys()]} counts={counts} current={tag} all={t("blog.allTags")} label={t("blog.tags")} />
+      </nav>
+    )}
+  </div>
+
+  {shown.length === 0 ? (
+    <p class="muted">{t("blog.empty")}</p>
+  ) : (
+    <div class="posts">
+      {shown.map((post) => (
+        <article>
+          <p class="meta muted">
+            <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate, lang)}</time>
+            <span>{t("blog.readingTime").replace("{n}", String(readingTime(post)))}</span>
+          </p>
+          <h2>
+            <a href={getRelativeLocaleUrl(lang, `blog/${splitId(post.id).slug}`, { normalizeLocale: false })} class="quiet">
+              {post.data.title}
+            </a>
+          </h2>
+          <p>{post.data.description}</p>
+          {post.data.tags.length > 0 && <TagChips tags={post.data.tags} label={t("blog.tags")} />}
+        </article>
+      ))}
+    </div>
+  )}
+</div>
+
+<style>
+  .intro { display: flex; flex-direction: column; gap: var(--space-6); }
+  .posts { display: flex; flex-direction: column; gap: var(--space-16); }
+  article { display: flex; flex-direction: column; gap: 10px; }
+  .meta { display: flex; flex-wrap: wrap; gap: var(--space-5); }
+  h2 { font-size: clamp(1.625rem, 2.6vw, 2rem); letter-spacing: -0.025em; text-wrap: balance; }
+  article p { text-wrap: pretty; }
+</style>

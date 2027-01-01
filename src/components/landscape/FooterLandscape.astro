@@ -1,14 +1,20 @@
 ---
-// The small, motionless landscape above the footer: sun by day, moon by night.
+// The landscape above the footer on every page: drifting ranges, with the sun by
+// day and the moon by night.
 import Mountains from "@/components/landscape/Mountains.astro";
+import SunAndMoon from "@/components/landscape/SunAndMoon.astro";
 ---
 
 <div class="strip" aria-hidden="true">
   <div class="scaled">
-    <span class="orb"></span>
-    <Mountains />
+    <SunAndMoon />
+    <Mountains id="foot" drift />
   </div>
 </div>
+
+<script>
+  import "@/scripts/motion";
+</script>
 
 <style>
   .strip {
@@ -25,27 +31,18 @@ import Mountains from "@/components/landscape/Mountains.astro";
     height: 550px;
     transform: scale(0.6);
     transform-origin: 0 100%;
+    --arc-left: 61%;
   }
 
-  .orb {
-    position: absolute;
-    left: 61%;
-    bottom: 384px;
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-    background: var(--color-accent);
-    transition: background-color 2.2s;
-  }
+  /* The box is wider than the screen, so the drifting layers must be too */
+  .scaled :global(.layer) { width: 5040px; }
 
-  :global([data-theme="dark"]) .orb { background: var(--color-text); }
+  @media (max-width: 1000px) {
+    .scaled :global(.layer) { width: 3360px; }
+  }
 
   @media (max-width: 600px) {
     .strip { height: 240px; }
     .scaled { width: 223%; transform: scale(0.45); }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .orb { transition: none; }
   }
 </style>

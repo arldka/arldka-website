@@ -1,0 +1,81 @@
+---
+// Tags as small outlined pills that link to the filtered blog list.
+import { getRelativeLocaleUrl } from "astro:i18n";
+import type { Lang } from "@/i18n/ui";
+
+interface Props {
+  tags: string[];
+  /** Accessible name of the list. */
+  label: string;
+  /** Label of a leading "All" pill: makes this the list's filter bar. */
+  all?: string;
+  /** The tag being filtered on. */
+  current?: string;
+  /** Number of posts per tag, shown inside each pill. */
+  counts?: Map<string, number>;
+}
+
+const { tags, label, all, current, counts } = Astro.props;
+const lang = (Astro.currentLocale ?? "en") as Lang;
+const url = (path: string) => getRelativeLocaleUrl(lang, path, { normalizeLocale: false });
+---
+
+<ul class="chips" role="list" aria-label={label}>
+  {all && (
+    <li><a href={url("blog")} aria-current={current ? undefined : "page"}>{all}</a></li>
+  )}
+  {tags.map((tag) => (
+    <li>
+      <a href={url(`blog/tags/${tag}`)} aria-current={tag === current ? "page" : undefined}>
+        {tag}
+        {counts && <span class="count">{counts.get(tag)}</span>}
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    list-style: none;
+  }
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    min-height: 30px;
+    padding: 0 13px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    font-size: 0.875rem;
+    line-height: 1;
+    color: var(--color-text-muted);
+    text-decoration: none;
+    transition: color 0.15s, border-color 0.15s, background-color 0.15s;
+  }
+
+  a:hover {
+    color: var(--color-text);
+    border-color: var(--color-text-muted);
+  }
+
+  a[aria-current] {
+    color: var(--color-text);
+    border-color: var(--color-accent);
+    background: var(--color-bg-alt);
+  }
+
+  /* The dot that marks the current item across the site */
+  a[aria-current]::before {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--color-accent);
+  }
+
+  .count { font-size: 0.75rem; opacity: 0.75; }
+</style>

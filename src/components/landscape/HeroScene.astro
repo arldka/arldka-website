@@ -3,6 +3,7 @@
 // boat, and a sun that sets for a moon when the theme goes dark. Renders the scene,
 // the page's own content (slot) and the sunset button into the layout's `.hero` box.
 import Mountains from "@/components/landscape/Mountains.astro";
+import SunAndMoon from "@/components/landscape/SunAndMoon.astro";
 import Boat from "@/components/landscape/Boat.astro";
 import SceneControls from "@/components/landscape/SceneControls.astro";
 
@@ -19,12 +20,7 @@ const glints = [
   <div class="stars">
     {stars.map(([x, y]) => <span style={`left: ${x}%; --y: ${y}px`} />)}
   </div>
-  <div class="sky">
-    <div class="arc">
-      <div class="wheel sun-wheel"><span class="disc sun"></span></div>
-      <div class="wheel moon-wheel"><span class="disc moon"></span></div>
-    </div>
-  </div>
+  <SunAndMoon />
   <Mountains drift />
   {["sunlight", "moonlight"].map((light) => (
     <div class:list={["glints", light]}>
@@ -50,46 +46,6 @@ const glints = [
   }
 
   .content { position: relative; z-index: 1; }
-
-  /* Sun and moon ride opposite ends of a wheel centred below the horizon. The arc
-     sways slowly; the wheel turns half a circle when the theme changes. */
-  .sky {
-    position: absolute;
-    inset: 0 0 150px;
-    overflow: hidden;
-  }
-
-  .arc {
-    position: absolute;
-    left: 44%;
-    bottom: -300px;
-    animation: sweep 44s ease-in-out calc(var(--clock, 0s) - 22s) infinite alternate;
-    --sweep: 13deg;
-  }
-
-  @keyframes sweep {
-    from { transform: rotate(calc(-1 * var(--sweep))); }
-    to { transform: rotate(var(--sweep)); }
-  }
-
-  .wheel {
-    position: absolute;
-    rotate: var(--turn, 0deg);
-    transition: rotate 3.2s cubic-bezier(0.6, 0, 0.25, 1);
-  }
-
-  :global([data-theme="dark"]) .wheel { rotate: var(--turn, 180deg); }
-
-  .disc {
-    position: absolute;
-    left: -32px;
-    width: 64px;
-    height: 64px;
-    border-radius: 50%;
-  }
-
-  .sun { top: -592px; background: var(--color-accent); }
-  .moon { top: 528px; background: var(--color-text); }
 
   .stars {
     position: absolute;
@@ -157,17 +113,17 @@ const glints = [
     }
     .scene :global(.range.water) { transform-origin: 0 0; }
 
-    .arc { left: 32%; --sweep: 7deg; }
+    .scene { --arc-left: 32%; --sweep: 7deg; }
     .glints { left: 32%; --glide: 68px; }
 
-    .sun-wheel, .moon-wheel { rotate: 0deg; }
-    :global([data-theme="dark"]) .sun-wheel { rotate: -180deg; }
-    :global([data-theme="dark"]) .moon-wheel { rotate: 180deg; }
+    .scene :global(.wheel) { rotate: 0deg; }
+    :global([data-theme="dark"]) .scene :global(.sun-wheel) { rotate: -180deg; }
+    :global([data-theme="dark"]) .scene :global(.moon-wheel) { rotate: 180deg; }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .arc, .glints, .glints span { animation: none; }
-    .wheel, .stars,
+    .glints, .glints span { animation: none; }
+    .stars,
     .glints, :global([data-theme="dark"]) .glints { transition: none; }
   }
 </style>

@@ -27,6 +27,13 @@ export function readingTime(post: Post): number {
   return Math.max(1, Math.ceil(cjk / CJK_PER_MIN + words / WORDS_PER_MIN));
 }
 
+/** Posts per tag, most used first, then alphabetically. */
+export function countTags(posts: Post[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const tag of posts.flatMap((post) => post.data.tags)) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+  return new Map([...counts].sort(([a, n], [b, m]) => m - n || a.localeCompare(b)));
+}
+
 /** Published posts for a locale, newest first. */
 export async function getPostsByLang(lang: Lang): Promise<Post[]> {
   const posts = await getCollection("blog", ({ id, data }) => id.startsWith(`${lang}/`) && !data.draft);

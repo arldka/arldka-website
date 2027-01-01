@@ -1,14 +1,16 @@
 ---
-// The four ink ranges and their reflection in the water. Rendered at most once
-// per page (the ids are fixed). Needs a positioned parent; anchors to its bottom.
+// The four ink ranges and their reflection in the water. Needs a positioned
+// parent; anchors to its bottom.
 import { ranges, PERIOD, HEIGHT } from "@/lib/landscape/ranges";
 
 interface Props {
   /** Let the ranges drift, far ones slowest. */
   drift?: boolean;
+  /** Keeps SVG ids apart when a page has two landscapes. */
+  id?: string;
 }
 
-const { drift = false } = Astro.props;
+const { drift = false, id = "ink" } = Astro.props;
 
 // Three periods side by side: enough for any viewport up to two periods wide.
 // CSS narrows the layers on smaller screens, to keep the moving bitmaps small.
@@ -26,19 +28,19 @@ const layers = ranges.map((range, i) => ({ ...range, n: i + 1 }));
   {layers.map(({ n, d, opacity, seconds }) => (
     <svg class="layer" style={`--period: ${seconds}s`} width={width} height={NEAR}>
       <defs>
-        <linearGradient id={`ink-fade-${n}`} x1="0" y1="0" x2="0" y2="1">
+        <linearGradient id={`${id}-fade-${n}`} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color="currentColor" stop-opacity={opacity} />
           <stop offset="0.62" stop-color="currentColor" stop-opacity={(opacity * 0.28).toFixed(3)} />
           <stop offset="0.9" stop-color="currentColor" stop-opacity="0" />
         </linearGradient>
-        <path id={`ink-shape-${n}`} d={d} />
-        <g id={`ink-range-${n}`}>
+        <path id={`${id}-shape-${n}`} d={d} />
+        <g id={`${id}-range-${n}`}>
           {/* An opaque base hides the range behind, then the ink wash */}
-          <use href={`#ink-shape-${n}`} style="fill: var(--color-bg)" />
-          <use href={`#ink-shape-${n}`} fill={`url(#ink-fade-${n})`} />
+          <use href={`#${id}-shape-${n}`} style="fill: var(--color-bg)" />
+          <use href={`#${id}-shape-${n}`} fill={`url(#${id}-fade-${n})`} />
         </g>
       </defs>
-      {copies.map((x) => <use href={`#ink-range-${n}`} x={x} y={NEAR - HEIGHT} />)}
+      {copies.map((x) => <use href={`#${id}-range-${n}`} x={x} y={NEAR - HEIGHT} />)}
     </svg>
   ))}
 </div>
@@ -47,7 +49,7 @@ const layers = ranges.map((range, i) => ({ ...range, n: i + 1 }));
   <div class="flip">
     {layers.map(({ n, seconds }) => (
       <svg class="layer" style={`--period: ${seconds}s`} width={width} height={WATER}>
-        {copies.map((x) => <use href={`#ink-range-${n}`} x={x} y={WATER - HEIGHT} />)}
+        {copies.map((x) => <use href={`#${id}-range-${n}`} x={x} y={WATER - HEIGHT} />)}
       </svg>
     ))}
   </div>

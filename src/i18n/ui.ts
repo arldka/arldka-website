@@ -42,6 +42,9 @@ export const ui = {
     "projects.status.archived": "Archived",
 
     "blog.heading": "Blog",
+    "blog.tags": "Tags",
+    "blog.allTags": "All",
+    "blog.filterByTag": "Filter by tag",
     "blog.backToList": "All posts",
     "blog.empty": "No posts yet.",
     "blog.updated": "Updated",
@@ -106,6 +109,9 @@ export const ui = {
     "projects.status.archived": "已归档",
 
     "blog.heading": "博客",
+    "blog.tags": "标签",
+    "blog.allTags": "全部",
+    "blog.filterByTag": "按标签筛选",
     "blog.backToList": "所有文章",
     "blog.empty": "暂无文章。",
     "blog.updated": "更新于",
