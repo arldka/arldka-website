@@ -2,13 +2,22 @@
 import Layout from "@/layouts/Layout.astro";
 import ProjectEntry from "@/components/ProjectEntry.astro";
 import { useTranslations, localeStaticPaths, getLang } from "@/i18n/ui";
-import { projects, contributedProjects } from "@/data/projects";
+import { projects, contributedProjects, type RelatedPosts } from "@/data/projects";
+import { countTags, getPostsByLang } from "@/lib/blog";
+import { getRelativeLocaleUrl } from "astro:i18n";
 import type { GetStaticPaths } from "astro";
 
 export const getStaticPaths = localeStaticPaths satisfies GetStaticPaths;
 
 const lang = getLang(Astro.params);
 const t = useTranslations(lang);
+const tags = countTags(await getPostsByLang(lang));
+
+/** Only link to a tag that has posts in this language: other tag pages do not exist. */
+const postsHref = (related?: RelatedPosts) =>
+  related?.show && tags.has(related.tag)
+    ? getRelativeLocaleUrl(lang, `blog/tags/${related.tag}`, { normalizeLocale: false })
+    : undefined;
 
 const byStatus = (status: "active" | "inactive" | "archived") => projects.filter((p) => p.status === status);
 
@@ -31,7 +40,7 @@ const groups = [
           {title}
         </h2>
         {items.map((p) => (
-          <ProjectEntry name={p.name} description={p.description[lang]} tags={p.tags} source={p.source} site={p.site} wip={"wip" in p && p.wip} compact={!current} />
+          <ProjectEntry name={p.name} description={p.description[lang]} tags={p.tags} source={p.source} site={p.site} wip={"wip" in p && p.wip} posts={postsHref(p.relatedPosts)} compact={!current} />
         ))}
       </section>
     ))}

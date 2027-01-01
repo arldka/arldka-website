@@ -31,6 +31,7 @@ export const ui = {
     "about.certsHeading": "Certifications",
     "about.inactive": " (inactive)",
     "projects.wip": "Work in progress",
+    "projects.relatedPosts": "Related posts",
     "about.bio": "I'm Arthur Laurent, a Platform Engineer based in Paris, France. I work with Kubernetes, GCP, and AWS to build reliable, scalable infrastructure. I'm passionate about automation, open-source tooling, and running things at home before running them in production.",
 
     "projects.heading": "Projects",
@@ -98,6 +99,7 @@ export const ui = {
     "about.certsHeading": "认证",
     "about.inactive": "（已失效）",
     "projects.wip": "开发中",
+    "projects.relatedPosts": "相关文章",
     "about.bio": "我是洛伦亚瑟，一名常驻法国巴黎的平台工程师。我使用 Kubernetes、GCP 和 AWS 构建可靠、可扩展的基础设施。我热衷于自动化和开源工具，也习惯先在家里的实验室跑通，再上生产环境。",
 
     "projects.heading": "项目",
