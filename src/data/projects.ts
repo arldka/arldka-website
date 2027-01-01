@@ -25,6 +25,17 @@ export interface ContributedProject {
 
 export const projects: Project[] = [
   {
+    name: "Kaiqiao 开窍",
+    description: {
+      en: "An Android app for learning Mandarin, built only on open-source and freely available resources. A dictionary, spaced-repetition reviews, a reader and podcast listening practice all share one record of the words you know, and the study data stays on the phone.",
+      "zh-CN": "一款学习普通话的 Android 应用，只使用开源和免费公开的资源。词典、间隔重复复习、阅读器和播客听力练习共用一份词汇掌握记录，学习数据保存在手机上。",
+    },
+    tags: ["Flutter", "Dart", "SQLite", "Android"],
+    status: "active",
+    wip: true,
+    featured: true,
+  },
+  {
     name: "kubenoir",
     description: {
       en: "A browser-based, open-source detective game where you play a 1940s-style noir investigator and debug simulated Kubernetes incidents from a web terminal, using a Rust/WASM engine that runs a simulated cluster in your browser.",
