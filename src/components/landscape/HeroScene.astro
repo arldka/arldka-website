@@ -17,7 +17,7 @@ const glints = [
 
 <div class="scene" aria-hidden="true">
   <div class="stars">
-    {stars.map(([x, y]) => <span style={`left: ${x}%; top: ${y}px`} />)}
+    {stars.map(([x, y]) => <span style={`left: ${x}%; --y: ${y}px`} />)}
   </div>
   <div class="sky">
     <div class="arc">
@@ -102,6 +102,7 @@ const glints = [
 
   .stars span {
     position: absolute;
+    top: var(--y);
     width: 3px;
     height: 3px;
     border-radius: 50%;
@@ -146,6 +147,9 @@ const glints = [
   /* Phones: the inscription stands on the right, so both discs travel on the
      left. The sun sets back the way the moon rises, and each retraces its path. */
   @media (max-width: 600px) {
+    /* The header is 44px taller here, so lift the stars by as much */
+    .stars span { top: max(0px, calc(var(--y) - 44px)); }
+
     .scene :global(.range) {
       right: -45%;
       transform: scale(0.72);
