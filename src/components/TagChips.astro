@@ -3,7 +3,7 @@
 export interface Chip {
   label: string;
   href: string;
-  /** This is the filter in effect. */
+  /** This is the filter in effect. Its href should lead to the unfiltered list. */
   current?: boolean;
   /** Number of entries with the tag, shown inside the pill. */
   count?: number;
@@ -21,7 +21,7 @@ const { chips, label } = Astro.props;
 <ul class="chips" role="list" aria-label={label}>
   {chips.map(({ label, href, current, count }) => (
     <li>
-      <a href={href} aria-current={current ? "page" : undefined}>
+      <a href={href} aria-current={current ? "true" : undefined}>
         {label}
         {count !== undefined && <span class="count">{count}</span>}
       </a>

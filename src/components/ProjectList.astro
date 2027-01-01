@@ -18,7 +18,8 @@ const { tag } = Astro.props;
 const lang = (Astro.currentLocale ?? "en") as Lang;
 const t = useTranslations(lang);
 const url = (path: string) => getRelativeLocaleUrl(lang, path, { normalizeLocale: false });
-const tagUrl = (slug: string) => url(`projects/tags/${slug}`);
+// Clicking the selected tag again removes the filter
+const tagUrl = (slug: string) => url(slug === tag ? "projects" : `projects/tags/${slug}`);
 
 // The bar lists tags shared by several projects, and the one being filtered on
 const filters = [
