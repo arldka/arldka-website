@@ -2,7 +2,6 @@
 // The blog list filtered to one tag: a static page per tag and locale.
 import Layout from "@/layouts/Layout.astro";
 import BlogList from "@/components/BlogList.astro";
-import StillLandscape from "@/components/landscape/StillLandscape.astro";
 import { useTranslations, languages, type Lang } from "@/i18n/ui";
 import { countTags, getPostsByLang } from "@/lib/blog";
 import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
@@ -30,5 +29,4 @@ const t = useTranslations(Astro.params.lang as Lang);
 
 <Layout title={`${t("blog.heading")}: ${tag}`} translations={translations} switchFallback="blog">
   <BlogList posts={posts} tag={tag} />
-  <StillLandscape slot="after" />
 </Layout>

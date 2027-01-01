@@ -1,0 +1,57 @@
+---
+// Sun and moon ride opposite ends of a wheel centred below the horizon. The arc
+// sways slowly, and the wheel turns half a circle when the theme changes (see
+// scripts/theme.ts). The parent places it with --arc-left and sizes --sweep.
+---
+
+<div class="sky" aria-hidden="true">
+  <div class="arc">
+    <div class="wheel sun-wheel"><span class="disc sun"></span></div>
+    <div class="wheel moon-wheel"><span class="disc moon"></span></div>
+  </div>
+</div>
+
+<style>
+  .sky {
+    position: absolute;
+    inset: 0 0 150px;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .arc {
+    position: absolute;
+    left: var(--arc-left, 44%);
+    bottom: -300px;
+    animation: sweep 44s ease-in-out calc(var(--clock, 0s) - 22s) infinite alternate;
+  }
+
+  @keyframes sweep {
+    from { transform: rotate(calc(-1 * var(--sweep, 13deg))); }
+    to { transform: rotate(var(--sweep, 13deg)); }
+  }
+
+  .wheel {
+    position: absolute;
+    rotate: var(--turn, 0deg);
+    transition: rotate 3.2s cubic-bezier(0.6, 0, 0.25, 1);
+  }
+
+  :global([data-theme="dark"]) .wheel { rotate: var(--turn, 180deg); }
+
+  .disc {
+    position: absolute;
+    left: -32px;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+  }
+
+  .sun { top: -592px; background: var(--color-accent); }
+  .moon { top: 528px; background: var(--color-text); }
+
+  @media (prefers-reduced-motion: reduce) {
+    .arc { animation: none; }
+    .wheel { transition: none; }
+  }
+</style>

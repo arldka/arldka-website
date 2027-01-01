@@ -1,6 +1,5 @@
 ---
 import Layout from "@/layouts/Layout.astro";
-import StillLandscape from "@/components/landscape/StillLandscape.astro";
 import ProjectEntry from "@/components/ProjectEntry.astro";
 import { useTranslations, localeStaticPaths, getLang } from "@/i18n/ui";
 import { projects, contributedProjects } from "@/data/projects";
@@ -37,7 +36,6 @@ const groups = [
       </section>
     ))}
   </div>
-  <StillLandscape slot="after" />
 </Layout>
 
 <style>

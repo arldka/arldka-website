@@ -1,7 +1,6 @@
 ---
 import Layout from "@/layouts/Layout.astro";
 import BlogList from "@/components/BlogList.astro";
-import StillLandscape from "@/components/landscape/StillLandscape.astro";
 import { useTranslations, localeStaticPaths, getLang } from "@/i18n/ui";
 import { getPostsByLang } from "@/lib/blog";
 import type { GetStaticPaths } from "astro";
@@ -16,5 +15,4 @@ const posts = await getPostsByLang(lang);
 
 <Layout title={t("blog.heading")}>
   <BlogList posts={posts} />
-  <StillLandscape slot="after" />
 </Layout>

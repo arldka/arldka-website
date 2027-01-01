@@ -240,7 +240,7 @@ hr {
   .hero { height: 760px; }
 }
 
-.hero[data-offscreen] * {
+[data-offscreen] * {
   animation-play-state: paused !important;
 }
 
