@@ -16,6 +16,13 @@ const { posts, tag } = Astro.props;
 const lang = (Astro.currentLocale ?? "en") as Lang;
 const t = useTranslations(lang);
 const counts = countTags(posts);
+const url = (path: string) => getRelativeLocaleUrl(lang, path, { normalizeLocale: false });
+// Clicking the selected tag again removes the filter
+const chip = (name: string) => ({ label: name, href: url(name === tag ? "blog" : `blog/tags/${name}`), current: name === tag });
+const filters = [
+  { label: t("blog.allTags"), href: url("blog"), current: !tag },
+  ...[...counts].map(([name, count]) => ({ ...chip(name), count })),
+];
 const shown = tag ? posts.filter((post) => post.data.tags.includes(tag)) : posts;
 ---
 
@@ -24,7 +31,7 @@ const shown = tag ? posts.filter((post) => post.data.tags.includes(tag)) : posts
     <h1>{t("blog.heading")}</h1>
     {counts.size > 0 && (
       <nav aria-label={t("blog.filterByTag")}>
-        <TagChips tags={[...counts.keys()]} counts={counts} current={tag} all={t("blog.allTags")} label={t("blog.tags")} />
+        <TagChips chips={filters} label={t("blog.tags")} />
       </nav>
     )}
   </div>
@@ -45,7 +52,7 @@ const shown = tag ? posts.filter((post) => post.data.tags.includes(tag)) : posts
             </a>
           </h2>
           <p>{post.data.description}</p>
-          {post.data.tags.length > 0 && <TagChips tags={post.data.tags} label={t("blog.tags")} />}
+          {post.data.tags.length > 0 && <TagChips chips={post.data.tags.map(chip)} label={t("blog.tags")} />}
         </article>
       ))}
     </div>

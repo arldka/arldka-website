@@ -2,6 +2,14 @@ export type ProjectStatus = "active" | "inactive" | "archived";
 export type ProjectOpenness = "open-source" | "open-core" | "closed-source";
 export type ContributionRole = "contributor" | "maintainer" | "reviewer";
 
+/** A "Related posts" link on the Projects page, to the blog filtered by one tag. */
+export interface RelatedPosts {
+  /** Blog tag to filter on. */
+  tag: string;
+  /** Set to false to hide the link without losing the tag. */
+  show: boolean;
+}
+
 export interface Project {
   name: string;
   description: { en: string; "zh-CN": string };
@@ -12,6 +20,7 @@ export interface Project {
   featured?: boolean;
   source?: string;
   site?: string;
+  relatedPosts?: RelatedPosts;
 }
 
 export interface ContributedProject {
@@ -21,6 +30,7 @@ export interface ContributedProject {
   tags: string[];
   source?: string;
   site?: string;
+  relatedPosts?: RelatedPosts;
 }
 
 export const projects: Project[] = [
@@ -87,6 +97,7 @@ export const projects: Project[] = [
     wip: false,
     openness: "open-source",
     source: "https://gitlab.com/arldka/kubernetes-homelab",
+    relatedPosts: { tag: "homelab", show: true },
   },
   {
     name: "Petra",

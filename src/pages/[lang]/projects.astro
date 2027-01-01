@@ -1,45 +1,14 @@
 ---
 import Layout from "@/layouts/Layout.astro";
-import ProjectEntry from "@/components/ProjectEntry.astro";
+import ProjectList from "@/components/ProjectList.astro";
 import { useTranslations, localeStaticPaths, getLang } from "@/i18n/ui";
-import { projects, contributedProjects } from "@/data/projects";
 import type { GetStaticPaths } from "astro";
 
 export const getStaticPaths = localeStaticPaths satisfies GetStaticPaths;
 
-const lang = getLang(Astro.params);
-const t = useTranslations(lang);
-
-const byStatus = (status: "active" | "inactive" | "archived") => projects.filter((p) => p.status === status);
-
-const groups = [
-  { title: t("projects.status.active"), items: byStatus("active"), current: true },
-  { title: t("projects.contributedHeading"), items: contributedProjects },
-  { title: t("projects.status.inactive"), items: byStatus("inactive") },
-  { title: t("projects.status.archived"), items: byStatus("archived") },
-].filter((group) => group.items.length > 0);
+const t = useTranslations(getLang(Astro.params));
 ---
 
 <Layout title={t("projects.heading")}>
-  <div class="page">
-    <h1>{t("projects.heading")}</h1>
-
-    {groups.map(({ title, items, current }) => (
-      <section class:list={{ current }}>
-        <h2 class="label">
-          {current && <span class="dot" aria-hidden="true" />}
-          {title}
-        </h2>
-        {items.map((p) => (
-          <ProjectEntry name={p.name} description={p.description[lang]} tags={p.tags} source={p.source} site={p.site} wip={"wip" in p && p.wip} compact={!current} />
-        ))}
-      </section>
-    ))}
-  </div>
+  <ProjectList />
 </Layout>
-
-<style>
-  section { display: flex; flex-direction: column; gap: var(--space-8); }
-  .current { gap: 44px; }
-  h2 { display: flex; align-items: center; gap: 10px; }
-</style>

@@ -1,0 +1,21 @@
+---
+// The projects list filtered to one tag: a static page per tag and locale.
+import Layout from "@/layouts/Layout.astro";
+import ProjectList from "@/components/ProjectList.astro";
+import { useTranslations, languages, type Lang } from "@/i18n/ui";
+import { projectTags } from "@/lib/projects";
+import type { GetStaticPaths, InferGetStaticPropsType } from "astro";
+
+export const getStaticPaths = (() =>
+  Object.keys(languages).flatMap((lang) =>
+    projectTags().map(({ slug, label }) => ({ params: { lang, tag: slug }, props: { label } })),
+  )) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { label } = Astro.props;
+const t = useTranslations(Astro.params.lang as Lang);
+---
+
+<Layout title={`${t("projects.heading")}: ${label}`} switchFallback="projects">
+  <ProjectList tag={Astro.params.tag} />
+</Layout>
