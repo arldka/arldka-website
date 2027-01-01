@@ -11,7 +11,7 @@ It's a fully static, bilingual (English / 简体中文) site built with Astro an
 - **Blog**: MDX content collections, one folder per locale
 - **Data-driven pages**: my projects, experience and certifications live in `src/data/`
 - **Light / dark theme** toggle
-- **Ink landscape**: a river scene in CSS and SVG on the homepage and 404, a still one on the other pages; it respects reduced motion
+- **Ink landscape**: a river scene in CSS and SVG on the homepage and 404, and drifting mountains with the sun or moon at the bottom of every page; both respect reduced motion
 - **Self-hosted fonts** through Astro's Fonts API: Instrument Sans and JetBrains Mono (Fontsource), Noto Sans SC and a subset of Noto Serif SC (Google, downloaded at build time)
 - **Sitemap** with i18n alternates
 
