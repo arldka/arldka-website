@@ -2,7 +2,8 @@
 import Layout from "@/layouts/Layout.astro";
 import TableOfContents from "@/components/TableOfContents.astro";
 import Comments from "@/components/Comments.astro";
-import { useTranslations, formatDate, joinList, languages, type Lang } from "@/i18n/ui";
+import TagChips from "@/components/TagChips.astro";
+import { useTranslations, formatDate, languages, type Lang } from "@/i18n/ui";
 import { getCollection, render } from "astro:content";
 import { getRelativeLocaleUrl } from "astro:i18n";
 import { splitId, readingTime } from "@/lib/blog";
@@ -58,8 +59,8 @@ const englishHref =
           </time>
         )}
         <span>{t("blog.readingTime").replace("{n}", String(readingTime(post)))}</span>
-        {post.data.tags.length > 0 && <span>{joinList(post.data.tags, lang)}</span>}
       </p>
+      {post.data.tags.length > 0 && <TagChips tags={post.data.tags} label={t("blog.tags")} />}
     </header>
 
     {toc.length > 1 && <TableOfContents headings={toc} title={t("blog.toc")} />}
