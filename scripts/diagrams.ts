@@ -110,14 +110,14 @@ const codes = [...TOKEN_OF.keys()].filter((c) => c !== "white" && c !== "black")
 // Hex/rgb/hsl anywhere; the words white and black only as a paint value.
 // The lookbehind skips colours already wrapped, so re-running changes nothing.
 const PAINT = new RegExp(
-  `(?<!var\\(--dg-[a-z-]+, )(?:(?:${codes.map(escape).join("|")})(?![0-9a-f])|(?<=(?:fill|stroke|color)(?::|=")\\s*)(?:white|black)\\b)`,
+  `(?<!var\\(--dg-[a-z-]+, )(?:(?:${codes.map(escape).join("|")})(?![0-9a-f])|(?<=(?:fill|stroke|color)(?::|=["'])\\s*)(?:white|black)\\b)`,
   "gi",
 );
 const tokenFor = (colour: string) => TOKEN_OF.get(colour.toLowerCase().replace(/\s/g, ""));
 const recolour = (css: string) => css.replace(PAINT, (c) => `var(--dg-${tokenFor(c)}, ${c})`);
 
 const STYLE_OR_TAG = /<style\b[\s\S]*?<\/style>|<(?:[^<>"']|"[^"]*"|'[^']*')+>/g;
-const PAINT_ATTRIBUTE = /(?<=\s)(?:style|fill|stroke|color|stop-color)="[^"]*"/g;
+const PAINT_ATTRIBUTE = /(?<=\s)(?:style|fill|stroke|color|stop-color|flood-color|lighting-color)=(?:"[^"]*"|'[^']*')/g;
 
 function retheme(svg: string): string {
   // Masks use white and black to mean visible and hidden: leave them alone
