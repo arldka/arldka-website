@@ -26,6 +26,25 @@ export const experiences: Experience[] = [
     tags: ["Kubernetes", "Platform Engineering", "Agentic SDLC", "AI-assisted Development"],
   },
   {
+    role: { en: "Career break", "zh-CN": "间隔年" },
+    company: { en: "Travelling in Asia", "zh-CN": "在亚洲旅行" },
+    start: "2025-09",
+    end: "2026-11",
+    description: {
+      en: [
+        "Eight months in mainland China and Hong Kong, two in Japan, two in Taiwan.",
+        "Started learning Mandarin, now preparing for HSK 3.",
+        "Earned AWS Solutions Architect – Professional (September 2026).",
+      ],
+      "zh-CN": [
+        "中国大陆和香港八个月，日本两个月，台湾两个月。",
+        "开始学普通话，目前备考 HSK 三级。",
+        "考取 AWS 解决方案架构师专业级认证（2026 年 9 月）。",
+      ],
+    },
+    tags: [],
+  },
+  {
     role: { en: "Senior DevOps", "zh-CN": "高级 DevOps 工程师" },
     company: "BforBank (Credit Agricole Group)",
     start: "2024-02",

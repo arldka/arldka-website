@@ -34,7 +34,7 @@ const t = useTranslations(lang);
           <ul class="points" role="list">
             {exp.description[lang].map((point) => <li>{point}</li>)}
           </ul>
-          <p class="muted">{joinList(exp.tags, lang)}</p>
+          {exp.tags.length > 0 && <p class="muted">{joinList(exp.tags, lang)}</p>}
         </article>
       ))}
     </section>
