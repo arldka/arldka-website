@@ -1,0 +1,76 @@
+---
+// The projects list: tag filter bar, then the projects grouped by status.
+// Used unfiltered and per tag.
+import ProjectEntry from "@/components/ProjectEntry.astro";
+import TagChips from "@/components/TagChips.astro";
+import { projects, contributedProjects, type RelatedPosts } from "@/data/projects";
+import { useTranslations, type Lang } from "@/i18n/ui";
+import { countTags, getPostsByLang } from "@/lib/blog";
+import { projectTags, tagSlug } from "@/lib/projects";
+import { getRelativeLocaleUrl } from "astro:i18n";
+
+interface Props {
+  /** Only show projects with this tag (its slug). */
+  tag?: string;
+}
+
+const { tag } = Astro.props;
+const lang = (Astro.currentLocale ?? "en") as Lang;
+const t = useTranslations(lang);
+const url = (path: string) => getRelativeLocaleUrl(lang, path, { normalizeLocale: false });
+const tagUrl = (slug: string) => url(`projects/tags/${slug}`);
+
+// The bar lists tags shared by several projects, and the one being filtered on
+const filters = [
+  { label: t("projects.allTags"), href: url("projects"), current: !tag },
+  ...projectTags()
+    .filter(({ slug, count }) => count > 1 || slug === tag)
+    .map(({ slug, label, count }) => ({ label, count, href: tagUrl(slug), current: slug === tag })),
+];
+const chipsFor = (tags: string[]) =>
+  tags.map((label) => ({ label, href: tagUrl(tagSlug(label)), current: tagSlug(label) === tag }));
+
+const blogTags = countTags(await getPostsByLang(lang));
+/** Only link to a tag that has posts in this language: other tag pages do not exist. */
+const postsHref = (related?: RelatedPosts) =>
+  related?.show && blogTags.has(related.tag) ? url(`blog/tags/${related.tag}`) : undefined;
+
+const matching = <T extends { tags: string[] }>(items: T[]) =>
+  tag ? items.filter((p) => p.tags.some((name) => tagSlug(name) === tag)) : items;
+const byStatus = (status: "active" | "inactive" | "archived") => matching(projects.filter((p) => p.status === status));
+
+const groups = [
+  { title: t("projects.status.active"), items: byStatus("active"), current: true },
+  { title: t("projects.contributedHeading"), items: matching(contributedProjects) },
+  { title: t("projects.status.inactive"), items: byStatus("inactive") },
+  { title: t("projects.status.archived"), items: byStatus("archived") },
+].filter((group) => group.items.length > 0);
+---
+
+<div class="page">
+  <div class="intro">
+    <h1>{t("projects.heading")}</h1>
+    <nav aria-label={t("projects.filterByTag")}>
+      <TagChips chips={filters} label={t("projects.tags")} />
+    </nav>
+  </div>
+
+  {groups.map(({ title, items, current }) => (
+    <section class:list={{ current }}>
+      <h2 class="label">
+        {current && <span class="dot" aria-hidden="true" />}
+        {title}
+      </h2>
+      {items.map((p) => (
+        <ProjectEntry name={p.name} description={p.description[lang]} tags={p.tags} chips={chipsFor(p.tags)} source={p.source} site={p.site} wip={"wip" in p && p.wip} posts={postsHref(p.relatedPosts)} compact={!current} />
+      ))}
+    </section>
+  ))}
+</div>
+
+<style>
+  .intro { display: flex; flex-direction: column; gap: var(--space-6); }
+  section { display: flex; flex-direction: column; gap: var(--space-8); }
+  .current { gap: 44px; }
+  h2 { display: flex; align-items: center; gap: 10px; }
+</style>

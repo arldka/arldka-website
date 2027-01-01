@@ -60,7 +60,7 @@ const englishHref =
         )}
         <span>{t("blog.readingTime").replace("{n}", String(readingTime(post)))}</span>
       </p>
-      {post.data.tags.length > 0 && <TagChips tags={post.data.tags} label={t("blog.tags")} />}
+      {post.data.tags.length > 0 && <TagChips chips={post.data.tags.map((tag) => ({ label: tag, href: getRelativeLocaleUrl(lang, `blog/tags/${tag}`, { normalizeLocale: false }) }))} label={t("blog.tags")} />}
     </header>
 
     {toc.length > 1 && <TableOfContents headings={toc} title={t("blog.toc")} />}

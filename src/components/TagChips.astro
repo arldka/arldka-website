@@ -1,34 +1,29 @@
 ---
-// Tags as small outlined pills that link to the filtered blog list.
-import { getRelativeLocaleUrl } from "astro:i18n";
-import type { Lang } from "@/i18n/ui";
-
-interface Props {
-  tags: string[];
-  /** Accessible name of the list. */
+// Tags as small outlined pills that link to a filtered list (blog or projects).
+export interface Chip {
   label: string;
-  /** Label of a leading "All" pill: makes this the list's filter bar. */
-  all?: string;
-  /** The tag being filtered on. */
-  current?: string;
-  /** Number of posts per tag, shown inside each pill. */
-  counts?: Map<string, number>;
+  href: string;
+  /** This is the filter in effect. */
+  current?: boolean;
+  /** Number of entries with the tag, shown inside the pill. */
+  count?: number;
 }
 
-const { tags, label, all, current, counts } = Astro.props;
-const lang = (Astro.currentLocale ?? "en") as Lang;
-const url = (path: string) => getRelativeLocaleUrl(lang, path, { normalizeLocale: false });
+interface Props {
+  chips: Chip[];
+  /** Accessible name of the list. */
+  label: string;
+}
+
+const { chips, label } = Astro.props;
 ---
 
 <ul class="chips" role="list" aria-label={label}>
-  {all && (
-    <li><a href={url("blog")} aria-current={current ? undefined : "page"}>{all}</a></li>
-  )}
-  {tags.map((tag) => (
+  {chips.map(({ label, href, current, count }) => (
     <li>
-      <a href={url(`blog/tags/${tag}`)} aria-current={tag === current ? "page" : undefined}>
-        {tag}
-        {counts && <span class="count">{counts.get(tag)}</span>}
+      <a href={href} aria-current={current ? "page" : undefined}>
+        {label}
+        {count !== undefined && <span class="count">{count}</span>}
       </a>
     </li>
   ))}
