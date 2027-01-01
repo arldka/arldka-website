@@ -28,7 +28,7 @@ export const projects: Project[] = [
     name: "Kaiqiao 开窍",
     description: {
       en: "An Android app for learning Mandarin, built only on open-source and freely available resources. A dictionary, spaced-repetition reviews, a reader and podcast listening practice all share one record of the words you know, and the study data stays on the phone.",
-      "zh-CN": "一款学习普通话的 Android 应用，只使用开源和免费公开的资源。词典、间隔重复复习、阅读器和播客听力练习共用一份词汇掌握记录，学习数据保存在手机上。",
+      "zh-CN": "一款学习普通话的 Android 应用，只使用开源和免费公开的资源。词典、间隔重复复习、阅读器和播客听力练习共用同一份已掌握词汇记录，学习数据只保存在手机上。",
     },
     tags: ["Flutter", "Dart", "SQLite", "Android"],
     status: "active",
@@ -103,7 +103,7 @@ export const projects: Project[] = [
     name: "helm-charts",
     description: {
       en: "A compilation of helm-charts I used to maintain mainly prometheus-operator and prometheus-operated to simplify the installation and upgrade process of the prometheus-operator and instances managed by the prometheus operator without any additional bloat.",
-      "zh-CN": "我维护的 Helm Chart 集合，主要面向 prometheus-operator 和 prometheus-operated，用于简化 prometheus-operator 及其所管理实例的安装与升级流程，不引入任何额外冗余。"
+      "zh-CN": "我曾经维护的 Helm Chart 集合，主要面向 prometheus-operator 和 prometheus-operated，用于简化 prometheus-operator 及其所管理实例的安装与升级流程，不引入任何额外冗余。"
     },
     tags: ["Helm Chart", "Helm", "artifacthub", "prometheus", "prometheus-operator"],
     status: "inactive",

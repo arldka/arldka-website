@@ -27,7 +27,7 @@ export const experiences: Experience[] = [
   },
   {
     role: { en: "Career break", "zh-CN": "间隔年" },
-    company: { en: "Travelling in Asia", "zh-CN": "亚洲旅行" },
+    company: { en: "Travelling in Asia", "zh-CN": "在亚洲旅行" },
     start: "2025-09",
     end: "2026-11",
     description: {
@@ -38,7 +38,7 @@ export const experiences: Experience[] = [
       ],
       "zh-CN": [
         "中国大陆和香港八个月，日本两个月，台湾两个月。",
-        "开始学习中文，目前备考 HSK 三级。",
+        "开始学普通话，目前备考 HSK 三级。",
         "考取 AWS 解决方案架构师专业级认证（2026 年 9 月）。",
       ],
     },
